@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhà Trọ Mèo 3T | Tình Thương - Trách Nhiệm - Tận Tình</title>
+    <meta name="description" content="Nhà Trọ Mèo 3T - Dịch vụ trông giữ mèo chuyên nghiệp tại Phú Nhuận, TP.HCM. Phòng gỗ cao cấp, camera giám sát, thức ăn tươi.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --yellow-50: #FFFDE7;
+            --yellow-100: #FFF9C4;
+            --yellow-200: #FFF59D;
+            --yellow-300: #FFF176;
+            --yellow-400: #FFEE58;
+            --yellow-500: #FFC107;
+            --yellow-600: #FFB300;
+            --yellow-700: #FFA000;
+            --brown-700: #5D4037;
+            --brown-800: #4E342E;
+            --brown-900: #3E2723;
+            --green-500: #4CAF50;
+            --green-600: #43A047;
+            --white: #FFFFFF;
+            --gray-50: #FAFAFA;
+            --gray-100: #F5F5F5;
+            --gray-600: #757575;
+            --gray-800: #424242;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            color: var(--brown-800);
+            background: var(--yellow-50);
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--yellow-500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--brown-800);
+        }
+
+        .logo-text span {
+            color: var(--yellow-600);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--brown-700);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--yellow-600);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--yellow-500);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            background: var(--yellow-500);
+            color: var(--white) !important;
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-weight: 700 !important;
+            transition: all 0.3s !important;
+        }
+
+        .nav-cta:hover {
+            background: var(--yellow-600) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+        }
+
+        .nav-cta::after {
+            display: none !important;
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .mobile-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--brown-800);
+            margin: 6px 0;
+            transition: all 0.3s;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 6rem 1.5rem 4rem;
+            background: linear-gradient(135deg, var(--yellow-100) 0%, var(--yellow-50) 50%, var(--white) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(255, 193, 7, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            width: 100%;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--yellow-700);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green-500);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .hero h1 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--brown-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero h1 span {
+            color: var(--yellow-600);
+        }
+
+        .hero-tagline {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--yellow-700);
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--gray-600);
+            margin-bottom: 2rem;
+            max-width: 500px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--yellow-500);
+            color: var(--white);
+            box-shadow: 0 4px 16px rgba(255, 193, 7, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: var(--yellow-600);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(255, 193, 7, 0.45);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--brown-700);
+            border: 2px solid var(--yellow-400);
+        }
+
+        .btn-outline:hover {
+            background: var(--yellow-100);
+            transform: translateY(-3px);
+        }
+
+        .hero-image {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-image img {
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            object-fit: cover;
+            aspect-ratio: 3/4;
+        }
+
+        .hero-image::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 100%;
+            height: 100%;
+            border: 3px solid var(--yellow-400);
+            border-radius: 24px;
+            z-index: -1;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Baloo 2', cursive;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--yellow-600);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            padding: 5rem 1.5rem;
+        }
+
+        .section-alt {
+            background: var(--white);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--yellow-600);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-family: 'Baloo 2', cursive;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--brown-900);
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--gray-600);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== ABOUT / VALUES ===== */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .value-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 193, 7, 0.1);
+        }
+
+        .value-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--yellow-400);
+        }
+
+        .value-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 1.25rem;
+            background: linear-gradient(135deg, var(--yellow-100), var(--yellow-200));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .value-card h3 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.4rem;
+            color: var(--brown-800);
+            margin-bottom: 0.75rem;
+        }
+
+        .value-card p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--gray-600);
+        }
+
+        /* ===== PRICING ===== */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            align-items: stretch;
+        }
+
+        .pricing-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--yellow-500);
+            background: linear-gradient(to bottom, var(--yellow-50), var(--white));
+        }
+
+        .pricing-badge {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--yellow-500), var(--yellow-600));
+            color: var(--white);
+            padding: 0.35rem 1.25rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+        }
+
+        .pricing-name {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--brown-800);
+            margin-bottom: 0.75rem;
+        }
+
+        .pricing-price {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .pricing-old {
+            font-size: 1.1rem;
+            color: var(--gray-600);
+            text-decoration: line-through;
+        }
+
+        .pricing-arrow {
+            font-size: 1.2rem;
+            color: var(--yellow-600);
+            margin: 0 0.25rem;
+        }
+
+        .pricing-current {
+            font-family: 'Baloo 2', cursive;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--yellow-600);
+        }
+
+        .pricing-unit {
+            font-size: 1rem;
+            color: var(--gray-600);
+            font-weight: 600;
+        }
+
+        .pricing-features {
+            list-style: none;
+            flex: 1;
+        }
+
+        .pricing-features li {
+            padding: 0.6rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--brown-700);
+        }
+
+        .pricing-features li .check {
+            color: var(--green-500);
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .pricing-features li .cross {
+            color: #ccc;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .pricing-features li.disabled {
+            color: #bbb;
+        }
+
+        .pricing-cta {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .pricing-cta .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .pricing-note {
+            text-align: center;
+            margin-top: 2.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--yellow-50), var(--yellow-100));
+            border-radius: 16px;
+            border: 1px dashed var(--yellow-400);
+        }
+
+        .pricing-note p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--brown-700);
+            font-weight: 500;
+        }
+
+        .pricing-note strong {
+            color: var(--yellow-700);
+        }
+
+        /* ===== GALLERY ===== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 2rem 1.25rem 1.25rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+
+        /* ===== SCHEDULE ===== */
+        .schedule-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .schedule-visual {
+            position: relative;
+        }
+
+        .schedule-visual img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .schedule-content {
+            padding: 1rem 0;
+        }
+
+        .schedule-content h3 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.8rem;
+            color: var(--brown-800);
+            margin-bottom: 1.5rem;
+        }
+
+        .shift-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .shift-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            border-left: 4px solid var(--yellow-500);
+            transition: all 0.3s ease;
+        }
+
+        .shift-card:hover {
+            transform: translateX(8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .shift-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--yellow-100), var(--yellow-200));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .shift-info h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--brown-800);
+            margin-bottom: 0.25rem;
+        }
+
+        .shift-info p {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .schedule-note {
+            margin-top: 1.5rem;
+            padding: 1rem 1.25rem;
+            background: var(--yellow-50);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: var(--brown-700);
+            line-height: 1.6;
+            border: 1px solid var(--yellow-200);
+        }
+
+        /* ===== LOCATION ===== */
+        .location-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .location-info {
+            padding: 1rem 0;
+        }
+
+        .location-info h3 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.8rem;
+            color: var(--brown-800);
+            margin-bottom: 1.5rem;
+        }
+
+        .location-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .location-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--yellow-100), var(--yellow-200));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .location-text h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--brown-800);
+            margin-bottom: 0.25rem;
+        }
+
+        .location-text p {
+            font-size: 0.95rem;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        .location-text a {
+            color: var(--yellow-700);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .location-text a:hover {
+            text-decoration: underline;
+        }
+
+        .location-map {
+            position: relative;
+        }
+
+        .location-map img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ===== CTA BANNER ===== */
+        .cta-banner {
+            background: linear-gradient(135deg, var(--yellow-500), var(--yellow-600));
+            padding: 4rem 1.5rem;
+            text-align: center;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-banner::before {
+            content: '🐾';
+            position: absolute;
+            font-size: 15rem;
+            opacity: 0.08;
+            top: -2rem;
+            left: -2rem;
+        }
+
+        .cta-banner::after {
+            content: '🐾';
+            position: absolute;
+            font-size: 12rem;
+            opacity: 0.08;
+            bottom: -2rem;
+            right: -2rem;
+            transform: rotate(45deg);
+        }
+
+        .cta-banner h2 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-banner p {
+            font-size: 1.15rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-banner .btn {
+            background: var(--white);
+            color: var(--yellow-700);
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-banner .btn:hover {
+            background: var(--yellow-50);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--brown-900);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 3rem 1.5rem 1.5rem;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .footer-brand .logo-text {
+            color: var(--white);
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .footer-brand p {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .footer h4 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.15rem;
+            color: var(--white);
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.6rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--yellow-400);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 2rem auto 0;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            background: var(--yellow-500);
+            transform: translateY(-3px);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 968px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                max-width: 100%;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .hero-image {
+                max-width: 400px;
+                margin: 0 auto;
+            }
+
+            .hero-image::before {
+                display: none;
+            }
+
+            .values-grid,
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+                margin: 0 auto;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .schedule-wrapper,
+            .location-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--white);
+                flex-direction: column;
+                padding: 1.5rem;
+                gap: 1rem;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-stats {
+                gap: 1.25rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon">🐱</div>
+                <span class="logo-text">Nhà Trọ Mèo <span>3T</span></span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#about">Giới thiệu</a></li>
+                <li><a href="#services">Dịch vụ</a></li>
+                <li><a href="#gallery">Hình ảnh</a></li>
+                <li><a href="#schedule">Lịch gửi</a></li>
+                <li><a href="#location">Vị trí</a></li>
+                <li><a href="tel:0949527629" class="nav-cta">📞 Gọi ngay</a></li>
+            </ul>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="hero-inner">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    Đang nhận gửi mèo
+                </div>
+                <h1>Nhà Trọ Mèo <span>3T</span></h1>
+                <p class="hero-tagline">✨ Tình Thương — Trách Nhiệm — Tận Tình ✨</p>
+                <p>
+                    Dịch vụ trông giữ mèo chuyên nghiệp tại Phú Nhuận, TP.HCM.
+                    Phòng gỗ riêng biệt, camera giám sát 24/7, thức ăn tươi mỗi ngày —
+                    vì bé mèo của bạn xứng đáng được chăm sóc tốt nhất! 🐾
+                </p>
+                <div class="hero-buttons">
+                    <a href="tel:0949527629" class="btn btn-primary">📞 Đặt chỗ ngay</a>
+                    <a href="#services" class="btn btn-outline">Xem dịch vụ</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">Gói combo</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Camera</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">50%</div>
+                        <div class="stat-label">Giảm bé thứ 2+</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="images/facility.jpg" alt="Nhà Trọ Mèo 3T - Cơ sở trông giữ mèo" loading="lazy">
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT / VALUES -->
+    <section class="section section-alt" id="about">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-label">Về chúng tôi</span>
+                <h2 class="section-title">Triết lý 3T của chúng tôi</h2>
+                <p class="section-subtitle">
+                    Ba giá trị cốt lõi mà chúng tôi cam kết mang đến cho mỗi bé mèo được gửi tại đây.
+                </p>
+            </div>
+            <div class="values-grid">
+                <div class="value-card fade-in">
+                    <div class="value-icon">💛</div>
+                    <h3>Tình Thương</h3>
+                    <p>Mỗi bé mèo được đối xử như thành viên trong gia đình. Chúng tôi yêu thương, vỗ về và quan tâm đến từng bé.</p>
+                </div>
+                <div class="value-card fade-in">
+                    <div class="value-icon">🛡️</div>
+                    <h3>Trách Nhiệm</h3>
+                    <p>Cam kết chăm sóc chu đáo, theo dõi sức khỏe và cập nhật tình hình bé mèo thường xuyên cho bạn.</p>
+                </div>
+                <div class="value-card fade-in">
+                    <div class="value-icon">⭐</div>
+                    <h3>Tận Tình</h3>
+                    <p>Phục vụ hết lòng, luôn sẵn sàng hỗ trợ mọi yêu cầu đặc biệt của bạn và bé mèo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING / SERVICES -->
+    <section class="section" id="services">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-label">Bảng giá dịch vụ</span>
+                <h2 class="section-title">Chọn gói phù hợp cho bé</h2>
+                <p class="section-subtitle">
+                    3 gói combo với mức giá ưu đãi, phù hợp mọi nhu cầu gửi mèo của bạn.
+                </p>
+            </div>
+
+            <div class="pricing-grid">
+                <!-- COMBO 1T -->
+                <div class="pricing-card fade-in">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Combo 1T</div>
+                        <div class="pricing-price">
+                            <span class="pricing-old">110k</span>
+                            <span class="pricing-arrow">→</span>
+                            <span class="pricing-current">88k</span>
+                            <span class="pricing-unit">/ngày</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><span class="check">✓</span> Phòng gỗ riêng biệt</li>
+                        <li><span class="check">✓</span> Cát đất sét</li>
+                        <li class="disabled"><span class="cross">✗</span> Tắm nắng</li>
+                        <li class="disabled"><span class="cross">✗</span> Máy lọc nước</li>
+                        <li class="disabled"><span class="cross">✗</span> Thức ăn tươi</li>
+                        <li class="disabled"><span class="cross">✗</span> Cát đậu nành</li>
+                        <li class="disabled"><span class="cross">✗</span> Camera giám sát</li>
+                        <li class="disabled"><span class="cross">✗</span> Hạt tự chọn</li>
+                        <li class="disabled"><span class="cross">✗</span> Free tắm/sổ giun</li>
+                    </ul>
+                    <div class="pricing-cta">
+                        <a href="tel:0949527629" class="btn btn-outline">Đặt chỗ</a>
+                    </div>
+                </div>
+
+                <!-- COMBO 2T -->
+                <div class="pricing-card fade-in">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Combo 2T</div>
+                        <div class="pricing-price">
+                            <span class="pricing-old">150k</span>
+                            <span class="pricing-arrow">→</span>
+                            <span class="pricing-current">120k</span>
+                            <span class="pricing-unit">/ngày</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><span class="check">✓</span> Phòng gỗ riêng biệt</li>
+                        <li><span class="check">✓</span> Cát đất sét</li>
+                        <li><span class="check">✓</span> Tắm nắng</li>
+                        <li><span class="check">✓</span> Máy lọc nước</li>
+                        <li><span class="check">✓</span> Thức ăn tươi</li>
+                        <li class="disabled"><span class="cross">✗</span> Cát đậu nành</li>
+                        <li class="disabled"><span class="cross">✗</span> Camera giám sát</li>
+                        <li class="disabled"><span class="cross">✗</span> Hạt tự chọn</li>
+                        <li class="disabled"><span class="cross">✗</span> Free tắm/sổ giun</li>
+                    </ul>
+                    <div class="pricing-cta">
+                        <a href="tel:0949527629" class="btn btn-outline">Đặt chỗ</a>
+                    </div>
+                </div>
+
+                <!-- COMBO 3T -->
+                <div class="pricing-card featured fade-in">
+                    <div class="pricing-badge">⭐ Phổ biến nhất</div>
+                    <div class="pricing-header">
+                        <div class="pricing-name">Combo 3T</div>
+                        <div class="pricing-price">
+                            <span class="pricing-old">190k</span>
+                            <span class="pricing-arrow">→</span>
+                            <span class="pricing-current">152k</span>
+                            <span class="pricing-unit">/ngày</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><span class="check">✓</span> Phòng gỗ riêng biệt</li>
+                        <li><span class="check">✓</span> Cát đất sét</li>
+                        <li><span class="check">✓</span> Tắm nắng</li>
+                        <li><span class="check">✓</span> Máy lọc nước</li>
+                        <li><span class="check">✓</span> Thức ăn tươi</li>
+                        <li><span class="check">✓</span> Cát đậu nành</li>
+                        <li><span class="check">✓</span> Camera giám sát 24/7</li>
+                        <li><span class="check">✓</span> Hạt tự chọn**</li>
+                        <li><span class="check">✓</span> Free tắm/sổ giun**</li>
+                    </ul>
+                    <div class="pricing-cta">
+                        <a href="tel:0949527629" class="btn btn-primary">Đặt chỗ ngay</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pricing-note fade-in">
+                <p>🎉 <strong>Ưu đãi giảm đến 50%</strong> cho bé thứ 2 trở đi!</p>
+                <p>🌟 <strong>Giảm ngay 20%</strong> cho khách hàng lần đầu sử dụng dịch vụ và review fanpage.</p>
+                <p>💡 Luôn có chính sách hỗ trợ giảm giá cho khách trọ lâu dài.</p>
+                <p style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--gray-600);">
+                    * Không áp dụng Lễ Tết và kèm các khuyến mãi khác.<br>
+                    ** Hạt tự chọn &gt; 1 tuần, tắm - sổ giun &gt; 2 tuần.<br>
+                    ⚕️ Chỉ nhận các bé tiêm ngừa đầy đủ, khỏe mạnh.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="section section-alt" id="gallery">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-label">Hình ảnh</span>
+                <h2 class="section-title">Không gian tại Nhà Trọ Mèo 3T</h2>
+                <p class="section-subtitle">
+                    Phòng gỗ rộng rãi, sạch sẽ, thoáng mát — nơi bé mèo được chăm sóc như ở nhà.
+                </p>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item fade-in">
+                    <img src="images/facility.jpg" alt="Toàn cảnh cơ sở Nhà Trọ Mèo 3T" loading="lazy">
+                    <div class="gallery-caption">🏠 Toàn cảnh cơ sở</div>
+                </div>
+                <div class="gallery-item fade-in">
+                    <img src="images/room-inside.jpg" alt="Phòng gỗ riêng cho mèo" loading="lazy">
+                    <div class="gallery-caption">🪵 Phòng gỗ riêng biệt</div>
+                </div>
+                <div class="gallery-item fade-in">
+                    <img src="images/room-glass.jpg" alt="Phòng kính giám sát mèo" loading="lazy">
+                    <div class="gallery-caption">🔍 Phòng kính giám sát</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="section" id="schedule">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-label">Lịch hoạt động</span>
+                <h2 class="section-title">Cách tính ngày gửi</h2>
+            </div>
+            <div class="schedule-wrapper fade-in">
+                <div class="schedule-visual">
+                    <img src="images/schedule.jpg" alt="Lịch tính ngày gửi mèo" loading="lazy">
+                </div>
+                <div class="schedule-content">
+                    <h3>📅 Ca gửi mỗi ngày</h3>
+                    <div class="shift-cards">
+                        <div class="shift-card">
+                            <div class="shift-icon">🌅</div>
+                            <div class="shift-info">
+                                <h4>Ca Sáng</h4>
+                                <p>09:00 — 14:00</p>
+                            </div>
+                        </div>
+                        <div class="shift-card">
+                            <div class="shift-icon">🌇</div>
+                            <div class="shift-info">
+                                <h4>Ca Chiều</h4>
+                                <p>14:00 — 19:00</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="schedule-note">
+                        💡 <strong>Lưu ý:</strong> Ngày gửi được tính theo ca. Vui lòng liên hệ trước để đặt lịch và đảm bảo có phòng cho bé nhé!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOCATION -->
+    <section class="section section-alt" id="location">
+        <div class="container">
+            <div class="section-header fade-in">
+                <span class="section-label">Vị trí</span>
+                <h2 class="section-title">Tìm đến chúng tôi</h2>
+                <p class="section-subtitle">Nằm ngay trung tâm Phú Nhuận, dễ dàng di chuyển từ mọi hướng.</p>
+            </div>
+            <div class="location-wrapper fade-in">
+                <div class="location-info">
+                    <h3>📍 Thông tin liên hệ</h3>
+                    <div class="location-details">
+                        <div class="location-item">
+                            <div class="location-icon">🏠</div>
+                            <div class="location-text">
+                                <h4>Địa chỉ</h4>
+                                <p>46/18 Nguyễn Công Hoan, Phường 7, Quận Phú Nhuận, TP.HCM</p>
+                            </div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-icon">📞</div>
+                            <div class="location-text">
+                                <h4>Hotline / Zalo</h4>
+                                <p><a href="tel:0949527629">094 952 7629</a></p>
+                            </div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-icon">📘</div>
+                            <div class="location-text">
+                                <h4>Facebook</h4>
+                                <p><a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank">facebook.com/NhaTroMeo3T</a></p>
+                            </div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-icon">🕐</div>
+                            <div class="location-text">
+                                <h4>Giờ hoạt động</h4>
+                                <p>09:00 — 19:00 hàng ngày</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="location-map">
+                    <img src="images/map.jpg" alt="Bản đồ đến Nhà Trọ Mèo 3T" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA BANNER -->
+    <section class="cta-banner">
+        <h2>Sẵn sàng gửi bé mèo? 🐱</h2>
+        <p>Liên hệ ngay để đặt phòng và nhận ưu đãi giảm 20% cho lần đầu trải nghiệm!</p>
+        <a href="tel:0949527629" class="btn">📞 Gọi 094 952 7629</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="logo-text" style="font-family: 'Baloo 2', cursive;">Nhà Trọ Mèo <span style="color: var(--yellow-500);">3T</span></span>
+                <p>Dịch vụ trông giữ mèo chuyên nghiệp tại Phú Nhuận, TP.HCM. Tình Thương - Trách Nhiệm - Tận Tình.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank" class="social-link" aria-label="Facebook">📘</a>
+                    <a href="tel:0949527629" class="social-link" aria-label="Phone">📞</a>
+                    <a href="https://zalo.me/0949527629" target="_blank" class="social-link" aria-label="Zalo">💬</a>
+                </div>
+            </div>
+            <div>
+                <h4>Liên kết</h4>
+                <ul class="footer-links">
+                    <li><a href="#about">Giới thiệu</a></li>
+                    <li><a href="#services">Dịch vụ</a></li>
+                    <li><a href="#gallery">Hình ảnh</a></li>
+                    <li><a href="#schedule">Lịch gửi</a></li>
+                    <li><a href="#location">Vị trí</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Liên hệ</h4>
+                <ul class="footer-links">
+                    <li><a href="tel:0949527629">📞 094 952 7629</a></li>
+                    <li><a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank">📘 Facebook</a></li>
+                    <li><a href="https://zalo.me/0949527629" target="_blank">💬 Zalo</a></li>
+                    <li>🏠 46/18 Nguyễn Công Hoan, P7, Phú Nhuận</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Nhà Trọ Mèo 3T. Made with 💛 for cat lovers.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile nav toggle
+        document.getElementById('mobileToggle').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        // Close mobile nav on link click
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navLinks').classList.remove('active');
+            });
+        });
+
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Navbar shadow on scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
+            } else {
+                navbar.style.boxShadow = '0 2px 12px rgba(0,0,0,0.06)';
+            }
+        });
+    </script>
+
+</body>
+</html>
