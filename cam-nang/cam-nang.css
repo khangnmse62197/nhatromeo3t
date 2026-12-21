@@ -360,8 +360,10 @@ body {
 
 .article-cover {
     width: 100%;
+    height: auto;
     max-height: 420px;
     object-fit: cover;
+    display: block;
     border-radius: 22px;
     box-shadow: var(--shadow);
     margin-bottom: 2rem;
@@ -450,6 +452,7 @@ body {
 
 .article-content figure img {
     width: 100%;
+    height: auto;
     border-radius: 16px;
     box-shadow: var(--shadow);
     display: block;
