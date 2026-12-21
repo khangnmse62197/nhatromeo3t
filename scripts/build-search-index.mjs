@@ -157,7 +157,7 @@ function parseHubCards(indexHtml) {
         if (!hrefMatch) continue;
 
         const rawHref = (hrefMatch[1] ?? hrefMatch[2] ?? '').trim();
-        const slug = path.basename(rawHref.split(/[?#]/)[0]);
+        const slug = path.basename(rawHref.split(/[?#]/)[0]).replace(/\.html$/i, '');
         const category = (catMatch ? (catMatch[1] ?? catMatch[2] ?? '') : '').trim();
 
         if (!cardMap.has(slug)) {
@@ -230,7 +230,8 @@ function main() {
         const badgeMatch = html.match(/<span\b[^>]*\bclass\s*=\s*"[^"]*\bblog-badge\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
         const categoryLabel = badgeMatch ? stripTagsToText(badgeMatch[1]) : '';
 
-        const hubEntry = hubCards.get(file);
+        const slug = file.replace(/\.html$/i, '');
+        const hubEntry = hubCards.get(slug);
         const category = (hubEntry && hubEntry.category) || inferCategoryFromLabel(categoryLabel);
 
         let bodyHtml = extractArticleBody(html);
@@ -250,9 +251,9 @@ function main() {
             warnings.push(`Article "${file}" is not linked from cam-nang/index.html.`);
         }
 
-        indexedSlugs.add(file);
+        indexedSlugs.add(slug);
         articles.push({
-            slug: file,
+            slug,
             title,
             description,
             category,
@@ -265,7 +266,7 @@ function main() {
 
     for (const slug of hubCards.keys()) {
         if (!indexedSlugs.has(slug)) {
-            const targetPath = path.join(BLOG_DIR, slug);
+            const targetPath = path.join(BLOG_DIR, `${slug}.html`);
             if (!fs.existsSync(targetPath)) {
                 warnings.push(`Hub card in cam-nang/index.html points to missing file "${slug}".`);
             } else {

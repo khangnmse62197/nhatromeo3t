@@ -367,7 +367,7 @@
         const bodyEl = el.querySelector('.blog-card-body');
         const readMoreEl = el.querySelector('.blog-read-more');
         const rawHref = titleLink ? (titleLink.getAttribute('href') || '') : '';
-        const slug = rawHref.split(/[?#]/)[0].split('/').pop() || '';
+        const slug = (rawHref.split(/[?#]/)[0].split('/').pop() || '').replace(/\.html$/i, '');
         const title = titleLink ? titleLink.textContent.trim() : '';
         const description = excerptEl ? excerptEl.textContent.trim() : '';
         const category = (el.dataset.category || '').trim();
@@ -785,7 +785,7 @@
                 const bySlug = new Map();
                 data.articles.forEach(function (entry) {
                     if (entry && entry.slug) {
-                        bySlug.set(entry.slug, entry);
+                        bySlug.set(entry.slug.replace(/\.html$/i, ''), entry);
                     }
                 });
 

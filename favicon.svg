@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo Nhà Trọ Mèo 3T">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD54F"/>
+      <stop offset="100%" stop-color="#FFB300"/>
+    </linearGradient>
+  </defs>
+  <!-- Warm yellow rounded square badge matching site navbar brand -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <!-- Cozy house roof framing the cat -->
+  <path d="M96 220 L256 92 L416 220" fill="none" stroke="#4E342E" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cute cat head with pointed ears -->
+  <path d="M148 250 L164 166 C167 152 184 148 194 158 L228 192 C246 187 266 187 284 192 L318 158 C328 148 345 152 348 166 L364 250 C376 286 368 332 342 362 C318 390 288 404 256 404 C224 404 194 390 170 362 C144 332 136 286 148 250 Z" fill="#4E342E"/>
+  <!-- Inner ears -->
+  <path d="M174 226 L183 184 L212 212 Z" fill="#FFD54F"/>
+  <path d="M338 226 L329 184 L300 212 Z" fill="#FFD54F"/>
+  <!-- Eyes -->
+  <circle cx="212" cy="276" r="18" fill="#FFFDE7"/>
+  <circle cx="300" cy="276" r="18" fill="#FFFDE7"/>
+  <circle cx="217" cy="272" r="6" fill="#4E342E"/>
+  <circle cx="305" cy="272" r="6" fill="#4E342E"/>
+  <!-- Nose -->
+  <path d="M244 306 Q256 300 268 306 L256 322 Z" fill="#FF8A65"/>
+  <!-- Smile -->
+  <path d="M232 332 Q244 348 256 334 Q268 348 280 332" fill="none" stroke="#FFFDE7" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Whiskers -->
+  <g stroke="#FFFDE7" stroke-width="9" stroke-linecap="round" opacity="0.9">
+    <line x1="168" y1="300" x2="124" y2="292"/>
+    <line x1="168" y1="322" x2="124" y2="330"/>
+    <line x1="344" y1="300" x2="388" y2="292"/>
+    <line x1="344" y1="322" x2="388" y2="330"/>
+  </g>
+</svg>
