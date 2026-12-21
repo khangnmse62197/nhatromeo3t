@@ -12,6 +12,10 @@
     --brown-900: #3E2723;
     --green-500: #4CAF50;
     --green-600: #43A047;
+    --fb-blue: #1877F2;
+    --fb-blue-dark: #1462C4;
+    --zalo-blue: #0068FF;
+    --zalo-blue-dark: #0052CC;
     --white: #FFFFFF;
     --gray-50: #FAFAFA;
     --gray-100: #F5F5F5;
@@ -112,18 +116,29 @@ body {
 }
 
 .nav-cta {
-    background: var(--yellow-500);
+    background: var(--fb-blue);
     color: var(--white) !important;
-    padding: 0.5rem 1.25rem;
+    padding: 0.5rem 1.2rem;
     border-radius: 50px;
     font-weight: 700 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     transition: all 0.3s !important;
+    box-shadow: 0 3px 10px rgba(24, 119, 242, 0.28);
 }
 
 .nav-cta:hover {
-    background: var(--yellow-600) !important;
+    background: var(--fb-blue-dark) !important;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+    box-shadow: 0 6px 16px rgba(24, 119, 242, 0.4);
+}
+
+.contact-svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-block;
 }
 
 .mobile-toggle {
@@ -534,6 +549,117 @@ body {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
 }
 
+.article-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.btn-facebook {
+    background: var(--fb-blue);
+    color: var(--white);
+    box-shadow: 0 6px 18px rgba(24, 119, 242, 0.35);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.btn-facebook:hover {
+    background: var(--fb-blue-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(24, 119, 242, 0.45);
+}
+
+.btn-zalo {
+    background: var(--white);
+    color: var(--zalo-blue);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.btn-zalo:hover {
+    background: #F0F6FF;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+}
+
+.article-cta-sub {
+    margin-top: 1rem;
+    margin-bottom: 0 !important;
+    font-size: 0.9rem !important;
+}
+
+.article-cta-sub a {
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* ===== FLOATING CONTACT DOCK ===== */
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.floating-contact {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    z-index: 990;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    align-items: flex-end;
+}
+
+.floating-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.15rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--white);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.floating-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+}
+
+.floating-btn-fb {
+    background: linear-gradient(135deg, var(--fb-blue), var(--fb-blue-dark));
+}
+
+.floating-btn-zalo {
+    background: linear-gradient(135deg, var(--zalo-blue), var(--zalo-blue-dark));
+}
+
+.floating-btn-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.floating-btn-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.92;
+}
+
+.floating-online {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #69F0AE;
+    display: inline-block;
+    margin-right: 0.25rem;
+    animation: pulse-dot 2s infinite;
+}
+
 /* ===== FOOTER ===== */
 .footer {
     background: var(--brown-900);
@@ -637,5 +763,35 @@ body {
 
     .article-card {
         padding: 1.5rem 1.25rem;
+    }
+
+    .floating-contact {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        flex-direction: row;
+        gap: 0.6rem;
+        padding: 0.65rem 0.75rem calc(0.65rem + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.1);
+        border-top: 1px solid rgba(255, 193, 7, 0.25);
+    }
+
+    .floating-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 0.7rem 0.75rem;
+        font-size: 0.85rem;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .floating-btn-sub {
+        font-size: 0.68rem;
+    }
+
+    .footer {
+        padding-bottom: 5.5rem;
     }
 }
