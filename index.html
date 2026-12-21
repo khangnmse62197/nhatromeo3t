@@ -968,6 +968,96 @@
             transform: translateY(-3px);
         }
 
+        /* ===== CAM NANG PREVIEW ===== */
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.75rem;
+        }
+
+        .guide-card {
+            background: var(--white);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 193, 7, 0.15);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .guide-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .guide-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .guide-card-body {
+            padding: 1.4rem 1.5rem 1.6rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .guide-badge {
+            display: inline-block;
+            align-self: flex-start;
+            background: var(--yellow-100);
+            color: var(--brown-800);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .guide-card h3 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.25rem;
+            line-height: 1.35;
+            color: var(--brown-900);
+            margin-bottom: 0.6rem;
+        }
+
+        .guide-card h3 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .guide-card h3 a:hover {
+            color: var(--yellow-700);
+        }
+
+        .guide-card p {
+            font-size: 0.93rem;
+            color: var(--gray-600);
+            line-height: 1.65;
+            margin-bottom: 1.1rem;
+            flex: 1;
+        }
+
+        .guide-link {
+            color: var(--yellow-700);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 0.92rem;
+        }
+
+        .guide-link:hover {
+            text-decoration: underline;
+        }
+
+        .guide-actions {
+            text-align: center;
+            margin-top: 2.25rem;
+        }
+
         /* ===== ANIMATIONS ===== */
         .fade-in {
             opacity: 0;
@@ -1013,7 +1103,8 @@
             }
 
             .values-grid,
-            .pricing-grid {
+            .pricing-grid,
+            .guide-grid {
                 grid-template-columns: 1fr;
                 max-width: 420px;
                 margin: 0 auto;
@@ -1097,6 +1188,7 @@
                 <li><a href="#gallery">Hình ảnh</a></li>
                 <li><a href="#schedule">Lịch gửi</a></li>
                 <li><a href="#location">Vị trí</a></li>
+                <li><a href="cam-nang/">Cẩm nang mèo</a></li>
                 <li><a href="tel:0949527629" class="nav-cta">📞 Gọi ngay</a></li>
             </ul>
             <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
@@ -1404,6 +1496,33 @@
         </div>
     </section>
 
+    <!-- CẨM NANG MÈO PREVIEW -->
+    <section class="section" id="cam-nang">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-tag">📚 Cẩm nang nuôi mèo</span>
+                <h2 class="section-title">Kiến thức chăm sóc mèo mới nhất</h2>
+                <p class="section-subtitle">Chia sẻ kinh nghiệm thực tế về sức khỏe, dinh dưỡng và tâm lý giúp bé mèo luôn vui khỏe mỗi ngày.</p>
+            </div>
+            <div class="guide-grid">
+                <article class="guide-card fade-in">
+                    <a href="cam-nang/giup-meo-giam-stress-khi-thay-doi-moi-truong.html">
+                        <img src="images/room-chill.jpg" alt="7 cách giúp mèo giảm stress khi thay đổi môi trường sống" loading="lazy">
+                    </a>
+                    <div class="guide-card-body">
+                        <span class="guide-badge">Hành vi &amp; Tâm lý</span>
+                        <h3><a href="cam-nang/giup-meo-giam-stress-khi-thay-doi-moi-truong.html">7 Cách Giúp Mèo Giảm Stress Khi Thay Đổi Môi Trường Sống</a></h3>
+                        <p>Mèo mới chuyển nhà hoặc đi gửi hay trốn góc, bỏ ăn? Xem ngay dấu hiệu nhận biết và 7 cách giúp bé nhanh làm quen chỗ mới.</p>
+                        <a href="cam-nang/giup-meo-giam-stress-khi-thay-doi-moi-truong.html" class="guide-link">Đọc bài viết →</a>
+                    </div>
+                </article>
+            </div>
+            <div class="guide-actions">
+                <a href="cam-nang/" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--yellow-500); color: var(--white); padding: 0.85rem 1.75rem; border-radius: 50px; text-decoration: none; font-weight: 700;">Xem tất cả cẩm nang mèo →</a>
+            </div>
+        </div>
+    </section>
+
     <!-- CTA BANNER -->
     <section class="cta-banner">
         <h2>Sẵn sàng gửi bé mèo? 🐱</h2>
@@ -1431,6 +1550,7 @@
                     <li><a href="#gallery">Hình ảnh</a></li>
                     <li><a href="#schedule">Lịch gửi</a></li>
                     <li><a href="#location">Vị trí</a></li>
+                    <li><a href="cam-nang/">Cẩm nang mèo</a></li>
                 </ul>
             </div>
             <div>
