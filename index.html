@@ -1265,6 +1265,76 @@
             margin-top: 2.25rem;
         }
 
+        .guide-search-form {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            max-width: 580px;
+            margin: 0 auto 2.25rem;
+            padding: 0.35rem 0.4rem 0.35rem 1.25rem;
+            background: var(--white);
+            border: 2px solid rgba(255, 193, 7, 0.55);
+            border-radius: 50px;
+            box-shadow: 0 6px 20px rgba(93, 64, 55, 0.08);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .guide-search-form:focus-within {
+            border-color: var(--yellow-500);
+            box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.25), 0 8px 24px rgba(93, 64, 55, 0.1);
+        }
+
+        .guide-search-input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.96rem;
+            color: var(--brown-900);
+            padding: 0.55rem 0.25rem;
+        }
+
+        .guide-search-input:focus {
+            outline: none;
+        }
+
+        .guide-search-input::placeholder {
+            color: var(--gray-600);
+            opacity: 0.85;
+        }
+
+        .guide-search-btn {
+            border: none;
+            background: var(--yellow-500);
+            color: var(--brown-900);
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            padding: 0.68rem 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .guide-search-btn:hover {
+            background: var(--yellow-600);
+            transform: translateY(-1px);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         /* ===== ANIMATIONS ===== */
         html.js-anim .fade-in {
             opacity: 0;
@@ -1771,6 +1841,11 @@
                 <h2 class="section-title">Kiến thức chăm sóc mèo mới nhất</h2>
                 <p class="section-subtitle">Chia sẻ kinh nghiệm thực tế về sức khỏe, dinh dưỡng và tâm lý giúp bé mèo luôn vui khỏe mỗi ngày.</p>
             </div>
+            <form class="guide-search-form" action="cam-nang/" method="get" role="search">
+                <label for="homeGuideSearch" class="sr-only">Tìm kiếm bài viết cẩm nang nuôi mèo</label>
+                <input type="search" id="homeGuideSearch" name="q" class="guide-search-input" placeholder="Tìm nhanh cẩm nang: tiêm phòng, rụng lông, gửi mèo..." required>
+                <button type="submit" class="guide-search-btn">Tìm bài viết</button>
+            </form>
             <div class="guide-grid">
                 <article class="guide-card fade-in">
                     <a href="cam-nang/chuan-bi-gi-truoc-khi-gui-meo-khach-san.html">

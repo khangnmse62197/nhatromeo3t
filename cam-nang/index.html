@@ -59,6 +59,26 @@
             <span class="section-tag">📚 Cẩm Nang Nuôi Mèo 3T</span>
             <h1>Kiến thức nuôi mèo dễ hiểu & thực tế</h1>
             <p>Cập nhật hàng tuần các bài viết về chăm sóc sức khỏe, dinh dưỡng, tâm lý hành vi và kinh nghiệm giúp bé mèo luôn vui khỏe.</p>
+            <form class="blog-search-form" id="blogSearchForm" role="search" action="./" method="get">
+                <label for="blogSearchInput" class="sr-only">Tìm kiếm bài viết cẩm nang nuôi mèo</label>
+                <div class="blog-search-wrap">
+                    <svg class="blog-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="blogSearchInput" name="q" class="blog-search-input" placeholder="Tìm bài viết... VD: tiêm phòng, rụng lông, gửi mèo, socola" autocomplete="off" spellcheck="false">
+                    <button type="button" id="blogSearchClear" class="blog-search-clear" aria-label="Xóa từ khóa tìm kiếm" hidden>&times;</button>
+                </div>
+            </form>
+            <div class="search-suggestions" aria-label="Gợi ý từ khóa tìm kiếm">
+                <span class="search-suggestions-label">Gợi ý:</span>
+                <button type="button" class="search-chip" data-query="tiêm phòng">tiêm phòng</button>
+                <button type="button" class="search-chip" data-query="rụng lông">rụng lông</button>
+                <button type="button" class="search-chip" data-query="uống ít nước">uống ít nước</button>
+                <button type="button" class="search-chip" data-query="gửi mèo">gửi mèo</button>
+                <button type="button" class="search-chip" data-query="khay cát">khay cát</button>
+                <button type="button" class="search-chip" data-query="độc hại">độc hại</button>
+            </div>
         </div>
     </header>
 
@@ -70,6 +90,8 @@
             <button class="filter-btn" data-category="hanh-vi">Hành vi & Tâm lý</button>
             <button class="filter-btn" data-category="gui-meo">Kinh nghiệm gửi mèo</button>
         </div>
+
+        <div class="search-status" id="searchStatus" aria-live="polite" hidden></div>
 
         <div class="blog-grid" id="blogGrid">
             <!-- BÀI VIẾT #11 -->
@@ -248,6 +270,21 @@
                 </div>
             </article>
         </div>
+
+        <div class="search-empty" id="searchEmpty" hidden>
+            <div class="search-empty-icon" aria-hidden="true">🔍</div>
+            <p class="search-empty-title">Chưa tìm thấy bài viết phù hợp</p>
+            <p class="search-empty-text" id="searchEmptyText">Hãy thử từ khóa ngắn hơn hoặc chọn gợi ý bên dưới.</p>
+            <div class="search-empty-actions" id="searchEmptyActions"></div>
+            <div class="search-suggestions" aria-label="Gợi ý từ khóa phổ biến">
+                <span class="search-suggestions-label">Thử tìm:</span>
+                <button type="button" class="search-chip" data-query="tiêm phòng">tiêm phòng</button>
+                <button type="button" class="search-chip" data-query="rụng lông">rụng lông</button>
+                <button type="button" class="search-chip" data-query="gửi mèo">gửi mèo</button>
+                <button type="button" class="search-chip" data-query="pate">pate</button>
+                <button type="button" class="search-chip" data-query="khay cát">khay cát</button>
+            </div>
+        </div>
     </main>
 
     <footer class="footer">
@@ -279,24 +316,6 @@
         </div>
     </footer>
 
-    <script>
-        document.getElementById('mobileToggle').addEventListener('click', function () {
-            document.getElementById('navLinks').classList.toggle('active');
-        });
-
-        const filterButtons = document.querySelectorAll('.filter-btn');
-        const cards = document.querySelectorAll('.blog-card');
-
-        filterButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterButtons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                const cat = btn.dataset.category;
-                cards.forEach(card => {
-                    card.style.display = (cat === 'all' || card.dataset.category === cat) ? 'flex' : 'none';
-                });
-            });
-        });
-    </script>
+    <script src="search.js" defer></script>
 </body>
 </html>

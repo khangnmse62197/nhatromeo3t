@@ -5,8 +5,10 @@
   1. Copy file này thành tên URL tiếng Việt không dấu, ví dụ: cach-chon-thuc-an-cho-meo-con.html
   2. Xóa thẻ <meta name="robots" content="noindex, nofollow"> trước khi đăng bài thật.
   3. Thay thế các phần [TIÊU_ĐỀ], [MÔ_TẢ_NGẮN], [SLUG], [CHỦ_ĐỀ], [NGÀY_ĐĂNG], [NỘI_DUNG].
-  4. Thêm card bài viết mới vào cam-nang/index.html (và 3 bài mới nhất ở index.html).
-  5. Thêm URL bài viết mới vào sitemap.xml.
+  4. Thêm card bài viết mới vào cam-nang/index.html (có thể thêm thuộc tính data-keywords="từ khóa phụ, đồng nghĩa" để hỗ trợ tìm kiếm nhanh) và cập nhật 3 bài mới nhất ở index.html.
+  5. (Tùy chọn) Điền từ khóa phụ / từ đồng nghĩa vào thẻ <meta name="keywords" ...> bên dưới để mở rộng khả năng tìm kiếm trong cam-nang/.
+  6. Chạy lệnh `node scripts/build-search-index.mjs` để cập nhật `cam-nang/search-index.json` (giúp tìm kiếm toàn văn nội dung bài viết; ngay cả khi chưa chạy lệnh, search.js vẫn tự động tìm được bài mới theo tiêu đề, mô tả và chủ đề trên cam-nang/index.html).
+  7. Thêm URL bài viết mới vào sitemap.xml.
 -->
 <head>
     <meta charset="UTF-8">
@@ -14,6 +16,8 @@
     <meta name="robots" content="noindex, nofollow">
     <title>[TIÊU_ĐỀ_SEO] | Nhà Trọ Mèo 3T</title>
     <meta name="description" content="[MÔ_TẢ_NGẮN_120_135_KÝ_TỰ]">
+    <!-- Tùy chọn: từ khóa phụ/từ đồng nghĩa hỗ trợ tìm kiếm nội bộ (được build-search-index.mjs đọc) -->
+    <meta name="keywords" content="[TỪ_KHÓA_PHỤ_PHÂN_CÁCH_BỞI_DẤU_PHẨY]">
     <link rel="canonical" href="https://nhatromeo3t.com/cam-nang/[SLUG].html">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://nhatromeo3t.com/cam-nang/[SLUG].html">
