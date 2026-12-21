@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nhà Trọ Mèo 3T | Tình Thương - Trách Nhiệm - Tận Tình</title>
     <meta name="description" content="Nhà Trọ Mèo 3T - Dịch vụ trông giữ mèo chuyên nghiệp tại Phú Nhuận, TP.HCM. Phòng gỗ cao cấp, camera giám sát, thức ăn tươi.">
+    <link rel="canonical" href="https://nhatromeo3t.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://nhatromeo3t.com/">
+    <meta property="og:title" content="Nhà Trọ Mèo 3T | Tình Thương - Trách Nhiệm - Tận Tình">
+    <meta property="og:description" content="Dịch vụ trông giữ mèo chuyên nghiệp tại Phú Nhuận, TP.HCM. Phòng gỗ cao cấp, camera giám sát 24/7, thức ăn tươi.">
+    <meta property="og:image" content="https://nhatromeo3t.com/images/facility.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
@@ -1059,13 +1066,13 @@
         }
 
         /* ===== ANIMATIONS ===== */
-        .fade-in {
+        html.js-anim .fade-in {
             opacity: 0;
             transform: translateY(30px);
             transition: all 0.6s ease;
         }
 
-        .fade-in.visible {
+        html.js-anim .fade-in.visible {
             opacity: 1;
             transform: translateY(0);
         }
@@ -1178,7 +1185,7 @@
     <!-- NAVBAR -->
     <nav class="navbar">
         <div class="navbar-inner">
-            <a href="#" class="logo">
+            <a href="#home" class="logo">
                 <div class="logo-icon">🐱</div>
                 <span class="logo-text">Nhà Trọ Mèo <span>3T</span></span>
             </a>
@@ -1234,7 +1241,7 @@
                 </div>
             </div>
             <div class="hero-image">
-                <img src="images/facility.jpg" alt="Nhà Trọ Mèo 3T - Cơ sở trông giữ mèo" loading="lazy">
+                <img src="images/facility.jpg" alt="Nhà Trọ Mèo 3T - Cơ sở trông giữ mèo" width="960" height="1280" fetchpriority="high">
             </div>
         </div>
     </section>
@@ -1389,22 +1396,22 @@
             </div>
             <div class="gallery-grid">
                 <div class="gallery-item fade-in">
-                    <img src="images/facility.jpg" alt="Toàn cảnh cơ sở Nhà Trọ Mèo 3T" loading="lazy">
+                    <img src="images/facility.jpg" alt="Toàn cảnh cơ sở Nhà Trọ Mèo 3T" width="960" height="1280" loading="lazy">
                     <div class="gallery-caption">🏠 Toàn cảnh cơ sở</div>
                 </div>
                 <div class="gallery-item fade-in">
-                    <img src="images/room-inside.jpg" alt="Phòng gỗ riêng cho mèo" loading="lazy">
+                    <img src="images/room-inside.jpg" alt="Phòng gỗ riêng cho mèo" width="1280" height="960" loading="lazy">
                     <div class="gallery-caption">🪵 Phòng gỗ riêng biệt</div>
                 </div>
                 <div class="gallery-item fade-in">
-                    <img src="images/room-glass.jpg" alt="Phòng kính giám sát mèo" loading="lazy">
+                    <img src="images/room-glass.jpg" alt="Phòng kính giám sát mèo" width="960" height="1280" loading="lazy">
                     <div class="gallery-caption">🔍 Phòng kính giám sát</div>
                 </div>
                 <div class="gallery-item fade-in">
-                    <img src="images/room-chill.jpg" alt="Bé mèo thư giãn trong phòng gỗ ấm áp" loading="lazy">
+                    <img src="images/room-chill.jpg" alt="Bé mèo thư giãn trong phòng gỗ ấm áp" width="768" height="1024" loading="lazy">
                 </div>
                 <div class="gallery-item fade-in">
-                    <img src="images/garden-play.jpg" alt="Khu vui chơi sân vườn ngập nắng cho mèo" loading="lazy">
+                    <img src="images/garden-play.jpg" alt="Khu vui chơi sân vườn ngập nắng cho mèo" width="768" height="1024" loading="lazy">
                 </div>
             </div>
         </div>
@@ -1419,7 +1426,7 @@
             </div>
             <div class="schedule-wrapper fade-in">
                 <div class="schedule-visual">
-                    <img src="images/schedule.jpg" alt="Lịch tính ngày gửi mèo" loading="lazy">
+                    <img src="images/schedule.jpg" alt="Lịch tính ngày gửi mèo" width="723" height="1024" loading="lazy">
                 </div>
                 <div class="schedule-content">
                     <h3>📅 Ca gửi mỗi ngày</h3>
@@ -1477,7 +1484,7 @@
                             <div class="location-icon">📘</div>
                             <div class="location-text">
                                 <h4>Facebook</h4>
-                                <p><a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank">facebook.com/NhaTroMeo3T</a></p>
+                                <p><a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank" rel="noopener noreferrer">facebook.com/NhaTroMeo3T</a></p>
                             </div>
                         </div>
                         <div class="location-item">
@@ -1490,7 +1497,7 @@
                     </div>
                 </div>
                 <div class="location-map">
-                    <img src="images/map.jpg" alt="Bản đồ đến Nhà Trọ Mèo 3T" loading="lazy">
+                    <img src="images/map.jpg" alt="Bản đồ đến Nhà Trọ Mèo 3T" width="800" height="600" loading="lazy">
                 </div>
             </div>
         </div>
@@ -1498,16 +1505,16 @@
 
     <!-- CẨM NANG MÈO PREVIEW -->
     <section class="section" id="cam-nang">
-        <div class="section-inner">
+        <div class="container">
             <div class="section-header">
-                <span class="section-tag">📚 Cẩm nang nuôi mèo</span>
+                <span class="section-label">📚 Cẩm nang nuôi mèo</span>
                 <h2 class="section-title">Kiến thức chăm sóc mèo mới nhất</h2>
                 <p class="section-subtitle">Chia sẻ kinh nghiệm thực tế về sức khỏe, dinh dưỡng và tâm lý giúp bé mèo luôn vui khỏe mỗi ngày.</p>
             </div>
             <div class="guide-grid">
                 <article class="guide-card fade-in">
                     <a href="cam-nang/giup-meo-giam-stress-khi-thay-doi-moi-truong.html">
-                        <img src="images/room-chill.jpg" alt="7 cách giúp mèo giảm stress khi thay đổi môi trường sống" loading="lazy">
+                        <img src="images/room-chill.jpg" alt="7 cách giúp mèo giảm stress khi thay đổi môi trường sống" width="768" height="1024" loading="lazy">
                     </a>
                     <div class="guide-card-body">
                         <span class="guide-badge">Hành vi &amp; Tâm lý</span>
@@ -1537,9 +1544,9 @@
                 <span class="logo-text" style="font-family: 'Baloo 2', cursive;">Nhà Trọ Mèo <span style="color: var(--yellow-500);">3T</span></span>
                 <p>Dịch vụ trông giữ mèo chuyên nghiệp tại Phú Nhuận, TP.HCM. Tình Thương - Trách Nhiệm - Tận Tình.</p>
                 <div class="social-links">
-                    <a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank" class="social-link" aria-label="Facebook">📘</a>
+                    <a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Facebook">📘</a>
                     <a href="tel:0949527629" class="social-link" aria-label="Phone">📞</a>
-                    <a href="https://zalo.me/0949527629" target="_blank" class="social-link" aria-label="Zalo">💬</a>
+                    <a href="https://zalo.me/0949527629" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Zalo">💬</a>
                 </div>
             </div>
             <div>
@@ -1557,8 +1564,8 @@
                 <h4>Liên hệ</h4>
                 <ul class="footer-links">
                     <li><a href="tel:0949527629">📞 094 952 7629</a></li>
-                    <li><a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank">📘 Facebook</a></li>
-                    <li><a href="https://zalo.me/0949527629" target="_blank">💬 Zalo</a></li>
+                    <li><a href="https://www.facebook.com/NhaTroMeo3T/" target="_blank" rel="noopener noreferrer">📘 Facebook</a></li>
+                    <li><a href="https://zalo.me/0949527629" target="_blank" rel="noopener noreferrer">💬 Zalo</a></li>
                     <li>🏠 46/18 Nguyễn Công Hoan, P7, Phú Nhuận</li>
                 </ul>
             </div>
@@ -1581,7 +1588,8 @@
             });
         });
 
-        // Scroll animations
+        // Scroll animations (progressive enhancement)
+        document.documentElement.classList.add('js-anim');
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
