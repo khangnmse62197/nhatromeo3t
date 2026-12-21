@@ -594,72 +594,6 @@ body {
     text-decoration: underline;
 }
 
-/* ===== FLOATING CONTACT DOCK ===== */
-@keyframes pulse-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-}
-
-.floating-contact {
-    position: fixed;
-    right: 20px;
-    bottom: 24px;
-    z-index: 990;
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    align-items: flex-end;
-}
-
-.floating-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.75rem 1.15rem;
-    border-radius: 50px;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 0.92rem;
-    color: var(--white);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.floating-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
-}
-
-.floating-btn-fb {
-    background: linear-gradient(135deg, var(--fb-blue), var(--fb-blue-dark));
-}
-
-.floating-btn-zalo {
-    background: linear-gradient(135deg, var(--zalo-blue), var(--zalo-blue-dark));
-}
-
-.floating-btn-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
-}
-
-.floating-btn-sub {
-    font-size: 0.72rem;
-    font-weight: 600;
-    opacity: 0.92;
-}
-
-.floating-online {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #69F0AE;
-    display: inline-block;
-    margin-right: 0.25rem;
-    animation: pulse-dot 2s infinite;
-}
-
 /* ===== FOOTER ===== */
 .footer {
     background: var(--brown-900);
@@ -763,35 +697,5 @@ body {
 
     .article-card {
         padding: 1.5rem 1.25rem;
-    }
-
-    .floating-contact {
-        left: 0;
-        right: 0;
-        bottom: 0;
-        flex-direction: row;
-        gap: 0.6rem;
-        padding: 0.65rem 0.75rem calc(0.65rem + env(safe-area-inset-bottom));
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(12px);
-        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.1);
-        border-top: 1px solid rgba(255, 193, 7, 0.25);
-    }
-
-    .floating-btn {
-        flex: 1;
-        justify-content: center;
-        padding: 0.7rem 0.75rem;
-        font-size: 0.85rem;
-        border-radius: 14px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    .floating-btn-sub {
-        font-size: 0.68rem;
-    }
-
-    .footer {
-        padding-bottom: 5.5rem;
     }
 }
