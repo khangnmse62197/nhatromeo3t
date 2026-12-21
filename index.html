@@ -114,7 +114,8 @@
         .nav-links {
             display: flex;
             list-style: none;
-            gap: 2rem;
+            gap: 1.5rem;
+            align-items: center;
         }
 
         .nav-links a {
@@ -798,6 +799,84 @@
             transform: translateY(0);
         }
 
+        .real-photos-panel {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: var(--white);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 193, 7, 0.25);
+        }
+
+        .real-photos-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .real-photos-head h3 {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.7rem;
+            color: var(--brown-900);
+            margin-top: 0.35rem;
+        }
+
+        .real-photos-head p {
+            color: var(--gray-600);
+            font-size: 0.96rem;
+            margin-top: 0.2rem;
+        }
+
+        .real-photos-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .real-photo-card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 18px;
+            overflow: hidden;
+            background: var(--yellow-50);
+            border: 1px solid rgba(255, 193, 7, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .real-photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .real-photo-card img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            object-position: center 35%;
+            display: block;
+        }
+
+        .real-photo-card-caption {
+            padding: 0.95rem 1.15rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--brown-800);
+        }
+
+        @media (max-width: 600px) {
+            .real-photos-panel {
+                padding: 1.35rem;
+            }
+
+            .real-photos-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* ===== SCHEDULE ===== */
         .schedule-wrapper {
             display: grid;
@@ -1475,7 +1554,7 @@
             <ul class="nav-links" id="navLinks">
                 <li><a href="#about">Giới thiệu</a></li>
                 <li><a href="#services">Dịch vụ</a></li>
-                <li><a href="#gallery">Hình ảnh</a></li>
+                <li><a href="goc-anh-thuc-te/">Góc ảnh thực tế</a></li>
                 <li><a href="#schedule">Lịch gửi</a></li>
                 <li><a href="#location">Vị trí</a></li>
                 <li><a href="cam-nang/">Cẩm nang mèo</a></li>
@@ -1721,6 +1800,35 @@
                     <img src="images/garden-play.jpg" alt="Khu vui chơi sân vườn ngập nắng cho mèo" width="768" height="1024" loading="lazy">
                 </div>
             </div>
+
+            <div class="real-photos-panel fade-in" id="goc-anh-thuc-te">
+                <div class="real-photos-head">
+                    <div>
+                        <span class="section-label">📸 Góc ảnh thực tế</span>
+                        <h3>Các bé mèo đang nghỉ dưỡng tại tiệm</h3>
+                        <p>Khoảnh khắc đời thường dễ thương của các bé được chụp thực tế tại Nhà Trọ Mèo 3T.</p>
+                    </div>
+                    <a href="goc-anh-thuc-te/" class="btn btn-primary" style="background: var(--yellow-500); color: var(--white);">Xem tất cả 15 ảnh thực tế →</a>
+                </div>
+                <div class="real-photos-grid">
+                    <a href="goc-anh-thuc-te/" class="real-photo-card">
+                        <img src="images/goc-anh-thuc-te/be-meo-trang-vang-mat-hai-mau-nam-nghi.jpg" alt="Bé mèo trắng vàng mắt hai màu nằm lật bụng thư giãn tại Nhà Trọ Mèo 3T" width="1170" height="1560" loading="lazy">
+                        <div class="real-photo-card-caption">🐾 Bé mèo trắng vàng mắt hai màu nằm thư giãn tại tiệm</div>
+                    </a>
+                    <a href="goc-anh-thuc-te/" class="real-photo-card">
+                        <img src="images/goc-anh-thuc-te/be-meo-trang-mat-xanh-ngo-qua-cua-so-hinh-meo.jpg" alt="Bé mèo trắng mắt xanh dương ngó qua cửa sổ gỗ hình đầu mèo tại Nhà Trọ Mèo 3T" width="1500" height="2000" loading="lazy">
+                        <div class="real-photo-card-caption">🪵 Bé mắt xanh ngó qua cửa sổ hình đầu mèo</div>
+                    </a>
+                    <a href="goc-anh-thuc-te/" class="real-photo-card">
+                        <img src="images/goc-anh-thuc-te/be-meo-trang-muop-gac-tay-tren-ban-cong-nha-go.jpg" alt="Bé mèo trắng mướp mắt tròn gác tay trên ban công nhà gỗ tại Nhà Trọ Mèo 3T" width="1500" height="2000" loading="lazy">
+                        <div class="real-photo-card-caption">🏠 Gác tay hóng chuyện trên ban công nhà gỗ</div>
+                    </a>
+                    <a href="goc-anh-thuc-te/" class="real-photo-card">
+                        <img src="images/goc-anh-thuc-te/be-meo-vang-mac-bikini-ngap-to-trong-phong-go.jpg" alt="Bé mèo vàng mặc đồ hoa hồng ngáp to trên kệ gỗ tại Nhà Trọ Mèo 3T" width="1448" height="1086" loading="lazy">
+                        <div class="real-photo-card-caption">😹 Khoảnh khắc ngáp ngủ siêu biểu cảm trong phòng gỗ</div>
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -1921,7 +2029,8 @@
                 <ul class="footer-links">
                     <li><a href="#about">Giới thiệu</a></li>
                     <li><a href="#services">Dịch vụ</a></li>
-                    <li><a href="#gallery">Hình ảnh</a></li>
+                    <li><a href="#gallery">Không gian</a></li>
+                    <li><a href="goc-anh-thuc-te/">Góc ảnh thực tế</a></li>
                     <li><a href="#schedule">Lịch gửi</a></li>
                     <li><a href="#location">Vị trí</a></li>
                     <li><a href="cam-nang/">Cẩm nang mèo</a></li>
