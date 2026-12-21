@@ -1,0 +1,7 @@
+# AI agent rules and local skills
+AGENTS.md
+GEMINI.md
+.agents/
+.agent/
+_agents/
+_agent/
