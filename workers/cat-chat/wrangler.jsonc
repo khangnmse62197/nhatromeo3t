@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nhatromeo3t-cat-chat",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://nhatromeo3t.com,https://www.nhatromeo3t.com",
+    "OMNIROUTE_MODEL": "khang-combo",
+    "MAX_COMPLETION_TOKENS": "700"
+  }
+}

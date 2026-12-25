@@ -5,3 +5,8 @@ GEMINI.md
 .agent/
 _agents/
 _agent/
+
+# Cloudflare Worker local secrets and build artifacts
+.dev.vars
+.wrangler/
+node_modules/

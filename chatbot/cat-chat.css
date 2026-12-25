@@ -1,0 +1,552 @@
+/* ===== NHÀ TRỌ MÈO 3T — FLOATING CAT CHATBOT WIDGET ===== */
+:root {
+    --meo-chat-primary: #FFB300;
+    --meo-chat-primary-dark: #F57C00;
+    --meo-chat-ink: #3E2723;
+    --meo-chat-muted: #6D5D55;
+    --meo-chat-bg: #FFFDF7;
+    --meo-chat-surface: #FFFFFF;
+    --meo-chat-border: #F2E6C9;
+    --meo-chat-fb: #1877F2;
+    --meo-chat-zalo: #0068FF;
+    --meo-chat-shadow: 0 14px 36px rgba(62, 39, 35, 0.18);
+    --meo-chat-z: 9999;
+}
+
+.meo-chat-root,
+.meo-chat-root * {
+    box-sizing: border-box;
+    font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Floating Action Button (bottom-right) */
+.meo-chat-fab {
+    position: fixed;
+    right: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+    z-index: var(--meo-chat-z);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 20px 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+    color: var(--meo-chat-ink);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(245, 124, 0, 0.34);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.meo-chat-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(245, 124, 0, 0.42);
+}
+
+.meo-chat-fab:active {
+    transform: scale(0.97);
+}
+
+.meo-chat-fab-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(62, 39, 35, 0.12);
+}
+
+.meo-chat-fab-label {
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+}
+
+.meo-chat-fab-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+    flex-shrink: 0;
+}
+
+.meo-chat-fab.is-open .meo-chat-fab-label,
+.meo-chat-fab.is-open .meo-chat-fab-dot {
+    display: none;
+}
+
+.meo-chat-fab.is-open {
+    width: 56px;
+    padding: 0;
+    justify-content: center;
+}
+
+/* Chat Panel (Desktop Card) */
+.meo-chat-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 88px;
+    z-index: var(--meo-chat-z);
+    width: 390px;
+    max-width: calc(100vw - 32px);
+    height: min(600px, calc(100dvh - 116px));
+    background: var(--meo-chat-bg);
+    border: 1px solid var(--meo-chat-border);
+    border-radius: 20px;
+    box-shadow: var(--meo-chat-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+.meo-chat-panel.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+/* Header */
+.meo-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+    color: var(--meo-chat-ink);
+    flex-shrink: 0;
+}
+
+.meo-chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.meo-chat-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(62, 39, 35, 0.12);
+}
+
+.meo-chat-title {
+    margin: 0;
+    font-family: 'Baloo 2', 'Quicksand', cursive, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--meo-chat-ink);
+}
+
+.meo-chat-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: rgba(62, 39, 35, 0.82);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.meo-chat-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.meo-chat-icon-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.32);
+    color: var(--meo-chat-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.meo-chat-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.58);
+}
+
+.meo-chat-icon-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Messages */
+.meo-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+}
+
+.meo-chat-msg {
+    max-width: 88%;
+    padding: 10px 13px;
+    border-radius: 16px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+
+.meo-chat-msg-bot {
+    align-self: flex-start;
+    background: var(--meo-chat-surface);
+    color: var(--meo-chat-ink);
+    border: 1px solid var(--meo-chat-border);
+    border-bottom-left-radius: 5px;
+    box-shadow: 0 2px 8px rgba(62, 39, 35, 0.04);
+}
+
+.meo-chat-msg-user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #FFB300 0%, #FB8C00 100%);
+    color: #2B1915;
+    font-weight: 600;
+    border-bottom-right-radius: 5px;
+}
+
+.meo-chat-msg p {
+    margin: 0 0 6px;
+}
+
+.meo-chat-msg p:last-child {
+    margin-bottom: 0;
+}
+
+.meo-chat-msg ul {
+    margin: 4px 0 6px;
+    padding-left: 18px;
+}
+
+.meo-chat-msg li {
+    margin-bottom: 4px;
+}
+
+.meo-chat-msg a {
+    color: #D84315;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.meo-chat-msg a:hover {
+    color: #BF360C;
+}
+
+/* Sources block inside bot message */
+.meo-chat-sources {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--meo-chat-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meo-chat-sources-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--meo-chat-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.meo-chat-source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #C75B00 !important;
+    text-decoration: none !important;
+}
+
+.meo-chat-source-link:hover {
+    text-decoration: underline !important;
+}
+
+/* Typing indicator */
+.meo-chat-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 2px;
+}
+
+.meo-chat-typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #FFB300;
+    animation: meoChatBounce 1.2s infinite ease-in-out;
+}
+
+.meo-chat-typing span:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+.meo-chat-typing span:nth-child(3) {
+    animation-delay: 0.36s;
+}
+
+@keyframes meoChatBounce {
+    0%, 80%, 100% {
+        transform: scale(0.7);
+        opacity: 0.45;
+    }
+    40% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+/* Starter Suggestion Chips */
+.meo-chat-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 14px 10px;
+    flex-shrink: 0;
+}
+
+.meo-chat-chip {
+    border: 1px solid #F2D28B;
+    background: #FFF8E1;
+    color: var(--meo-chat-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.meo-chat-chip:hover {
+    background: #FFECB3;
+    border-color: #FFB300;
+}
+
+/* Quick Contact Bar */
+.meo-chat-contact-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 14px;
+    background: #FFF9EA;
+    border-top: 1px solid var(--meo-chat-border);
+    font-size: 0.76rem;
+    color: var(--meo-chat-muted);
+    flex-shrink: 0;
+}
+
+.meo-chat-contact-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.meo-chat-contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #FFFFFF;
+}
+
+.meo-chat-contact-pill.fb {
+    background: var(--meo-chat-fb);
+}
+
+.meo-chat-contact-pill.zalo {
+    background: var(--meo-chat-zalo);
+}
+
+/* Input Composer */
+.meo-chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    background: var(--meo-chat-surface);
+    border-top: 1px solid var(--meo-chat-border);
+    flex-shrink: 0;
+}
+
+.meo-chat-input {
+    flex: 1;
+    min-height: 42px;
+    max-height: 112px;
+    padding: 10px 13px;
+    border: 1.5px solid #EBDAB8;
+    border-radius: 14px;
+    background: #FFFDF9;
+    color: var(--meo-chat-ink);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    resize: none;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.meo-chat-input:focus {
+    border-color: var(--meo-chat-primary-dark);
+    background: #FFFFFF;
+}
+
+.meo-chat-send {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+    color: var(--meo-chat-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.meo-chat-send:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.meo-chat-send:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.meo-chat-send svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* ===== MOBILE RESPONSIVE UI ===== */
+@media (max-width: 600px) {
+    .meo-chat-fab {
+        right: 14px;
+        bottom: max(14px, env(safe-area-inset-bottom, 14px));
+        height: 52px;
+        padding: 0 16px 0 11px;
+        font-size: 0.88rem;
+        gap: 8px;
+    }
+
+    .meo-chat-fab-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1.1rem;
+    }
+
+    .meo-chat-fab.is-open {
+        display: none;
+    }
+
+    .meo-chat-panel {
+        inset: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        height: 100svh;
+        border: none;
+        border-radius: 0;
+        transform: translateY(100%);
+    }
+
+    .meo-chat-panel.is-open {
+        transform: translateY(0);
+    }
+
+    .meo-chat-header {
+        padding: 12px 14px;
+        padding-top: max(12px, env(safe-area-inset-top, 12px));
+    }
+
+    .meo-chat-icon-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .meo-chat-input {
+        /* 16px prevents iOS Safari from auto-zooming on focus */
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .meo-chat-send {
+        width: 44px;
+        height: 44px;
+    }
+
+    .meo-chat-msg {
+        max-width: 92%;
+        font-size: 0.94rem;
+    }
+
+    .meo-chat-suggestions {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 8px;
+    }
+
+    .meo-chat-suggestions::-webkit-scrollbar {
+        display: none;
+    }
+
+    .meo-chat-chip {
+        flex-shrink: 0;
+    }
+}
+
+body.meo-chat-scroll-lock {
+    overflow: hidden;
+    touch-action: none;
+}
