@@ -1,0 +1,1219 @@
+/* ===== WIKI MÈO — CLEAN ENCYCLOPEDIA STYLESHEET ===== */
+:root {
+    --wiki-bg: #FAF9F6;
+    --wiki-surface: #FFFFFF;
+    --wiki-surface-soft: #F5F2EB;
+    --wiki-border: #E8E1D3;
+    --wiki-border-strong: #D9CEB8;
+    --wiki-ink: #2D231E;
+    --wiki-ink-soft: #54463F;
+    --wiki-muted: #766860;
+    --wiki-accent: #C77C02;
+    --wiki-accent-bg: #FFF6DF;
+    --wiki-accent-border: #F2D48B;
+    --wiki-brand-yellow: #FFC107;
+    --wiki-brand-brown: #4E342E;
+    --wiki-shadow-sm: 0 2px 10px rgba(45, 35, 30, 0.05);
+    --wiki-shadow: 0 8px 28px rgba(45, 35, 30, 0.07);
+    --wiki-radius: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--wiki-ink);
+    background: var(--wiki-bg);
+    line-height: 1.75;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ===== ACCESSIBILITY ===== */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ===== CLEAN NAVBAR (AD-FREE) ===== */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--wiki-border);
+}
+
+.navbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0.7rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--wiki-brand-yellow);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.logo-text {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.28rem;
+    font-weight: 800;
+    color: var(--wiki-brand-brown);
+    line-height: 1.1;
+}
+
+.logo-text span {
+    color: var(--wiki-accent);
+}
+
+.logo-sub {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--wiki-surface-soft);
+    border: 1px solid var(--wiki-border);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--wiki-muted);
+    vertical-align: middle;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--wiki-ink-soft);
+    font-weight: 600;
+    font-size: 0.94rem;
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--wiki-accent);
+}
+
+.nav-links a.active {
+    font-weight: 700;
+}
+
+.mobile-toggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.45rem;
+}
+
+.mobile-toggle span {
+    display: block;
+    width: 22px;
+    height: 2.5px;
+    background: var(--wiki-ink);
+    margin: 5px 0;
+    border-radius: 2px;
+}
+
+/* ===== WIKI HUB HERO ===== */
+.wiki-hero {
+    padding: 3.4rem 1.5rem 2.4rem;
+    background: linear-gradient(180deg, #FFFDF7 0%, var(--wiki-bg) 100%);
+    border-bottom: 1px solid var(--wiki-border);
+}
+
+.wiki-hero-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.wiki-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: var(--wiki-accent-bg);
+    border: 1px solid var(--wiki-accent-border);
+    color: var(--wiki-accent);
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 0.85rem;
+}
+
+.wiki-hero h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.18;
+    color: var(--wiki-ink);
+    margin-bottom: 0.7rem;
+}
+
+.wiki-hero-desc {
+    font-size: 1.03rem;
+    color: var(--wiki-ink-soft);
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+/* Search Bar */
+.wiki-search-form {
+    max-width: 640px;
+    margin: 1.5rem auto 0;
+}
+
+.wiki-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.wiki-search-icon {
+    position: absolute;
+    left: 1.15rem;
+    width: 19px;
+    height: 19px;
+    color: var(--wiki-muted);
+    pointer-events: none;
+}
+
+.wiki-search-input {
+    width: 100%;
+    padding: 0.88rem 2.9rem 0.88rem 3rem;
+    border: 1.5px solid var(--wiki-border-strong);
+    border-radius: 999px;
+    background: var(--wiki-surface);
+    color: var(--wiki-ink);
+    font-family: inherit;
+    font-size: 0.97rem;
+    font-weight: 500;
+    box-shadow: var(--wiki-shadow-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wiki-search-input::placeholder {
+    color: var(--wiki-muted);
+}
+
+.wiki-search-input:focus {
+    outline: none;
+    border-color: var(--wiki-accent);
+    box-shadow: 0 0 0 4px rgba(199, 124, 2, 0.12);
+}
+
+.wiki-search-clear {
+    position: absolute;
+    right: 0.8rem;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: var(--wiki-surface-soft);
+    color: var(--wiki-ink-soft);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wiki-search-clear[hidden] {
+    display: none;
+}
+
+.wiki-search-clear:hover {
+    background: var(--wiki-border);
+}
+
+.wiki-search-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+}
+
+.wiki-suggestions-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--wiki-muted);
+}
+
+.wiki-chip {
+    border: 1px solid var(--wiki-border);
+    background: var(--wiki-surface);
+    color: var(--wiki-ink-soft);
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.wiki-chip:hover {
+    border-color: var(--wiki-accent-border);
+    background: var(--wiki-accent-bg);
+    color: var(--wiki-accent);
+}
+
+/* Understated AI Photo Identifier Strip */
+.wiki-ai-bar {
+    max-width: 720px;
+    margin: 1.5rem auto 0;
+    padding: 0.9rem 1.15rem;
+    background: var(--wiki-surface);
+    border: 1px solid var(--wiki-border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: left;
+    box-shadow: var(--wiki-shadow-sm);
+}
+
+.wiki-ai-bar-text {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.wiki-ai-bar-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--wiki-accent-bg);
+    border: 1px solid var(--wiki-accent-border);
+    color: var(--wiki-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.wiki-ai-bar-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.wiki-ai-bar strong {
+    display: block;
+    font-size: 0.93rem;
+    color: var(--wiki-ink);
+    line-height: 1.3;
+}
+
+.wiki-ai-bar span {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--wiki-muted);
+    line-height: 1.4;
+}
+
+.wiki-ai-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.58rem 1rem;
+    border: 1.5px solid var(--wiki-accent-border);
+    border-radius: 999px;
+    background: var(--wiki-accent-bg);
+    color: var(--wiki-brand-brown);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.wiki-ai-upload-btn:hover {
+    background: #FFE9B0;
+    border-color: var(--wiki-accent);
+    transform: translateY(-1px);
+}
+
+.wiki-ai-upload-btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* ===== DIRECTORY MAIN ===== */
+.wiki-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2.2rem 1.5rem 4.2rem;
+}
+
+.wiki-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-bottom: 1.8rem;
+}
+
+.wiki-filter-btn {
+    padding: 0.48rem 1.05rem;
+    border-radius: 999px;
+    border: 1px solid var(--wiki-border-strong);
+    background: var(--wiki-surface);
+    color: var(--wiki-ink-soft);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.wiki-filter-btn:hover {
+    border-color: var(--wiki-accent);
+    color: var(--wiki-accent);
+}
+
+.wiki-filter-btn.active {
+    background: var(--wiki-ink);
+    border-color: var(--wiki-ink);
+    color: #FFFFFF;
+}
+
+.wiki-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 0.65rem 1rem;
+    background: var(--wiki-surface);
+    border: 1px solid var(--wiki-border);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    color: var(--wiki-ink-soft);
+}
+
+.wiki-status[hidden] {
+    display: none;
+}
+
+.wiki-reset-btn {
+    border: 1px solid var(--wiki-border-strong);
+    background: var(--wiki-surface-soft);
+    color: var(--wiki-ink);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.wiki-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 1.5rem;
+}
+
+.breed-card {
+    background: var(--wiki-surface);
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    box-shadow: var(--wiki-shadow-sm);
+}
+
+.breed-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--wiki-shadow);
+    border-color: var(--wiki-border-strong);
+}
+
+.breed-card-media {
+    display: block;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--wiki-surface-soft);
+}
+
+.breed-card-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.breed-card:hover .breed-card-thumb {
+    transform: scale(1.03);
+}
+
+.breed-card-body {
+    padding: 1.15rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.breed-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.55rem;
+}
+
+.wiki-badge {
+    display: inline-block;
+    padding: 0.18rem 0.62rem;
+    border-radius: 999px;
+    background: var(--wiki-surface-soft);
+    border: 1px solid var(--wiki-border);
+    color: var(--wiki-ink-soft);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.wiki-badge.accent {
+    background: var(--wiki-accent-bg);
+    border-color: var(--wiki-accent-border);
+    color: var(--wiki-accent);
+}
+
+.breed-card h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.28rem;
+    line-height: 1.25;
+    margin-bottom: 0.15rem;
+    color: var(--wiki-ink);
+}
+
+.breed-card h2 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.breed-card h2 a:hover {
+    color: var(--wiki-accent);
+}
+
+.breed-card-latin {
+    font-size: 0.82rem;
+    color: var(--wiki-muted);
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+.breed-card-summary {
+    font-size: 0.91rem;
+    color: var(--wiki-ink-soft);
+    line-height: 1.6;
+    margin-bottom: 0.9rem;
+    flex: 1;
+}
+
+.breed-card-facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.45rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--wiki-border);
+    border-bottom: 1px solid var(--wiki-border);
+    margin-bottom: 0.85rem;
+    font-size: 0.8rem;
+}
+
+.breed-fact-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.breed-fact-label {
+    color: var(--wiki-muted);
+    font-size: 0.73rem;
+    font-weight: 600;
+}
+
+.breed-fact-value {
+    color: var(--wiki-ink);
+    font-weight: 700;
+}
+
+.breed-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--wiki-accent);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+.breed-card-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.search-highlight {
+    background: #FFF1B8;
+    color: var(--wiki-ink);
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
+.wiki-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: var(--wiki-surface);
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius);
+    margin-top: 1rem;
+}
+
+.wiki-empty[hidden] {
+    display: none;
+}
+
+.wiki-empty-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.3rem;
+    color: var(--wiki-ink);
+    margin: 0.4rem 0 0.35rem;
+}
+
+.wiki-empty-text {
+    color: var(--wiki-muted);
+    font-size: 0.93rem;
+    margin-bottom: 1rem;
+}
+
+.wiki-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+/* ===== BREED ENCYCLOPEDIA ENTRY PAGE ===== */
+.wiki-entry-wrapper {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 1.8rem 1.5rem 4.5rem;
+}
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    color: var(--wiki-muted);
+    margin-bottom: 1.4rem;
+}
+
+.breadcrumb a {
+    color: var(--wiki-ink-soft);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.breadcrumb a:hover {
+    color: var(--wiki-accent);
+    text-decoration: underline;
+}
+
+.wiki-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 2.2rem;
+    align-items: start;
+}
+
+.wiki-main {
+    background: var(--wiki-surface);
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius);
+    padding: 2rem 2.2rem 2.4rem;
+    box-shadow: var(--wiki-shadow-sm);
+}
+
+.wiki-entry-header {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--wiki-border);
+    margin-bottom: 1.35rem;
+}
+
+.wiki-entry-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+}
+
+.wiki-entry-header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.85rem, 3.2vw, 2.45rem);
+    line-height: 1.2;
+    color: var(--wiki-ink);
+    margin-bottom: 0.3rem;
+}
+
+.wiki-entry-subtitle {
+    font-size: 0.95rem;
+    color: var(--wiki-muted);
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+}
+
+.wiki-entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.83rem;
+    color: var(--wiki-muted);
+}
+
+.wiki-lead {
+    font-size: 1.03rem;
+    line-height: 1.8;
+    color: var(--wiki-ink);
+    background: var(--wiki-bg);
+    border-left: 3.5px solid var(--wiki-accent);
+    padding: 1rem 1.2rem;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 1.5rem;
+}
+
+/* Table of Contents */
+.toc-box {
+    background: var(--wiki-surface-soft);
+    border: 1px solid var(--wiki-border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.8rem;
+}
+
+.toc-box h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.02rem;
+    color: var(--wiki-ink);
+    margin: 0 0 0.5rem;
+    border: none;
+    padding: 0;
+}
+
+.toc-box ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 1.2rem;
+    margin: 0;
+    padding: 0;
+}
+
+.toc-box li {
+    margin: 0;
+}
+
+.toc-box a {
+    color: var(--wiki-ink-soft);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.toc-box a:hover {
+    color: var(--wiki-accent);
+    text-decoration: underline;
+}
+
+/* Article Typography */
+.wiki-content h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.42rem;
+    color: var(--wiki-ink);
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--wiki-border);
+    scroll-margin-top: 84px;
+}
+
+.wiki-content h3 {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--wiki-brand-brown);
+    margin: 1.25rem 0 0.45rem;
+}
+
+.wiki-content p {
+    margin-bottom: 0.95rem;
+    color: var(--wiki-ink-soft);
+    font-size: 0.98rem;
+}
+
+.wiki-content ul,
+.wiki-content ol {
+    margin: 0.5rem 0 1.1rem 1.35rem;
+    color: var(--wiki-ink-soft);
+}
+
+.wiki-content li {
+    margin-bottom: 0.45rem;
+    font-size: 0.97rem;
+}
+
+.wiki-content a {
+    color: var(--wiki-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.wiki-content a:hover {
+    color: var(--wiki-brand-brown);
+}
+
+/* Data / Taxonomy Table inside article */
+.wiki-table-wrap {
+    overflow-x: auto;
+    margin: 1rem 0 1.3rem;
+}
+
+.wiki-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.wiki-table th,
+.wiki-table td {
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--wiki-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.wiki-table th {
+    background: var(--wiki-surface-soft);
+    color: var(--wiki-ink);
+    font-weight: 700;
+    width: 34%;
+}
+
+.wiki-table td {
+    color: var(--wiki-ink-soft);
+}
+
+/* Info Callout (purely educational, non-promotional) */
+.wiki-note {
+    background: #F7F9FC;
+    border: 1px solid #DCE5F2;
+    border-left: 3.5px solid #4A78B8;
+    border-radius: 10px;
+    padding: 0.95rem 1.15rem;
+    margin: 1.15rem 0;
+    font-size: 0.94rem;
+    color: var(--wiki-ink-soft);
+}
+
+.wiki-note strong {
+    color: var(--wiki-ink);
+}
+
+.wiki-health-note {
+    background: #FDF7F4;
+    border: 1px solid #F0D9CE;
+    border-left: 3.5px solid #C65D3B;
+    border-radius: 10px;
+    padding: 0.95rem 1.15rem;
+    margin: 1.15rem 0;
+    font-size: 0.94rem;
+    color: var(--wiki-ink-soft);
+}
+
+.wiki-health-note strong {
+    color: #8E371B;
+}
+
+/* FAQ Block */
+.faq-item {
+    border: 1px solid var(--wiki-border);
+    border-radius: 12px;
+    padding: 0.95rem 1.15rem;
+    margin-bottom: 0.8rem;
+    background: var(--wiki-bg);
+}
+
+.faq-item h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    color: var(--wiki-ink);
+}
+
+.faq-item p {
+    margin: 0;
+    font-size: 0.94rem;
+}
+
+/* Related Educational Links (Wiki + Care Guides) */
+.wiki-related-section {
+    margin-top: 2.2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--wiki-border);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.wiki-related-box {
+    background: var(--wiki-bg);
+    border: 1px solid var(--wiki-border);
+    border-radius: 12px;
+    padding: 1.05rem 1.15rem;
+}
+
+.wiki-related-box h3 {
+    margin: 0 0 0.6rem;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.05rem;
+    color: var(--wiki-ink);
+}
+
+.wiki-related-box ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wiki-related-box li {
+    margin-bottom: 0.45rem;
+    font-size: 0.9rem;
+}
+
+.wiki-related-box li:last-child {
+    margin-bottom: 0;
+}
+
+/* ===== RIGHT STICKY INFOBOX ===== */
+.wiki-infobox {
+    position: sticky;
+    top: 78px;
+    background: var(--wiki-surface);
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius);
+    overflow: hidden;
+    box-shadow: var(--wiki-shadow-sm);
+}
+
+.infobox-figure {
+    margin: 0;
+    background: var(--wiki-surface-soft);
+}
+
+.infobox-figure img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+}
+
+.infobox-caption {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.74rem;
+    color: var(--wiki-muted);
+    background: var(--wiki-surface-soft);
+    border-bottom: 1px solid var(--wiki-border);
+    line-height: 1.4;
+}
+
+.infobox-body {
+    padding: 1rem 1.1rem 1.15rem;
+}
+
+.infobox-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.08rem;
+    color: var(--wiki-ink);
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--wiki-border);
+}
+
+.infobox-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.45rem 0.8rem;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.infobox-list dt {
+    color: var(--wiki-muted);
+    font-weight: 600;
+}
+
+.infobox-list dd {
+    color: var(--wiki-ink);
+    font-weight: 700;
+    text-align: right;
+}
+
+/* Trait Bars */
+.trait-ratings {
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--wiki-border);
+}
+
+.trait-ratings-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--wiki-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.65rem;
+}
+
+.trait-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.84rem;
+}
+
+.trait-row:last-child {
+    margin-bottom: 0;
+}
+
+.trait-name {
+    color: var(--wiki-ink-soft);
+    font-weight: 600;
+}
+
+.trait-dots {
+    display: inline-flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.trait-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--wiki-border);
+}
+
+.trait-dot.filled {
+    background: var(--wiki-accent);
+}
+
+/* Subtle AI Photo Check Action in Infobox */
+.infobox-ai-action {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--wiki-border);
+}
+
+.infobox-ai-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.58rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--wiki-border-strong);
+    background: var(--wiki-bg);
+    color: var(--wiki-ink);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.infobox-ai-btn:hover {
+    background: var(--wiki-accent-bg);
+    border-color: var(--wiki-accent-border);
+    color: var(--wiki-brand-brown);
+}
+
+.infobox-ai-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* ===== CLEAN NEUTRAL FOOTER ===== */
+.footer {
+    background: #2C231E;
+    color: rgba(255, 255, 255, 0.82);
+    padding: 2.8rem 1.5rem 1.8rem;
+}
+
+.footer-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 2rem;
+    padding-bottom: 1.8rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-brand p {
+    margin-top: 0.55rem;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+    max-width: 340px;
+}
+
+.footer h4 {
+    color: #FFFFFF;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+}
+
+.footer-links {
+    list-style: none;
+}
+
+.footer-links li {
+    margin-bottom: 0.45rem;
+    font-size: 0.88rem;
+}
+
+.footer-links a {
+    color: rgba(255, 255, 255, 0.76);
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+
+.footer-links a:hover {
+    color: var(--wiki-brand-yellow);
+}
+
+.footer-bottom {
+    max-width: 1140px;
+    margin: 1.25rem auto 0;
+    text-align: center;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 960px) {
+    .wiki-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .wiki-infobox {
+        position: static;
+        order: -1;
+    }
+
+    .wiki-main {
+        padding: 1.5rem 1.35rem 1.9rem;
+    }
+
+    .toc-box ul {
+        grid-template-columns: 1fr;
+    }
+
+    .wiki-related-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--wiki-surface);
+        border-bottom: 1px solid var(--wiki-border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem 1.5rem 1.25rem;
+        gap: 0.85rem;
+        box-shadow: var(--wiki-shadow);
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .wiki-ai-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .wiki-ai-upload-btn {
+        justify-content: center;
+    }
+
+    .footer-inner {
+        grid-template-columns: 1fr;
+        gap: 1.4rem;
+    }
+}

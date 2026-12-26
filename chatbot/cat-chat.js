@@ -3,19 +3,21 @@
 
     // =========================================================================
     // CONFIGURATION
-    // Replace API_ENDPOINT with your deployed Cloudflare Worker URL, e.g.:
-    // 'https://nhatromeo3t-cat-chat.<your-subdomain>.workers.dev/api/chat'
-    // You can also override it at runtime via window.NHATROMEO3T_CHAT_API.
+    // Override at runtime via window.NHATROMEO3T_CHAT_API if needed.
     // =========================================================================
     const DEFAULT_API_ENDPOINT = 'https://nhatromeo3t-cat-chat.mahkhang.workers.dev/api/chat';
     const API_ENDPOINT = (typeof window.NHATROMEO3T_CHAT_API === 'string' && window.NHATROMEO3T_CHAT_API.trim())
         ? window.NHATROMEO3T_CHAT_API.trim()
         : DEFAULT_API_ENDPOINT;
 
+    const IS_WIKI_PAGE = /\/wiki-meo(\/|$)/i.test(window.location.pathname);
     const STORAGE_KEY = 'nhatromeo3t_cat_chat_v1';
     const MAX_STORED_MESSAGES = 16;
+    const MAX_IMAGE_EDGE = 768;
+    const IMAGE_JPEG_QUALITY = 0.78;
+    const MAX_INPUT_FILE_BYTES = 12 * 1024 * 1024; // 12 MB raw before client resize
 
-    // Resolve site root from this script's URL so paths work on /, /cam-nang/, /goc-anh-thuc-te/, etc.
+    // Resolve site root from this script's URL so paths work on /, /cam-nang/, /wiki-meo/, /goc-anh-thuc-te/
     const SCRIPT_EL = document.currentScript || document.querySelector('script[src*="cat-chat.js"]');
     const SITE_ROOT = (function () {
         try {
@@ -28,7 +30,8 @@
         return window.location.origin + '/';
     })();
 
-    const SEARCH_INDEX_URL = new URL('cam-nang/search-index.json', SITE_ROOT).href;
+    const CAM_INDEX_URL = new URL('cam-nang/search-index.json', SITE_ROOT).href;
+    const WIKI_INDEX_URL = new URL('wiki-meo/search-index.json', SITE_ROOT).href;
     const CSS_URL = new URL('chatbot/cat-chat.css', SITE_ROOT).href;
 
     const STOPWORDS = new Set([
@@ -39,11 +42,12 @@
         'nha', 'toi', 'minh', 'em', 'anh', 'chi', 'hoi', 'xin', 'giup'
     ]);
 
-    let articlesCache = null;
-    let articlesPromise = null;
+    let knowledgeCache = null;
+    let knowledgePromise = null;
     let isOpen = false;
     let isBusy = false;
     let messages = [];
+    let pendingAttachment = null; // { dataUrl, name, sizeKB }
 
     // ===== VIETNAMESE TEXT NORMALIZATION & LIGHTWEIGHT RAG =====
     function normalizeVi(str) {
@@ -70,49 +74,69 @@
         return tokens;
     }
 
-    function getCurrentArticleSlug() {
-        const match = window.location.pathname.match(/\/cam-nang\/([a-z0-9-]+?)(?:\.html)?\/?$/i);
-        if (!match) return '';
-        const slug = match[1];
-        if (slug === 'index' || slug.startsWith('_')) return '';
-        return slug;
+    function getCurrentPageTarget() {
+        const match = window.location.pathname.match(/\/(cam-nang|wiki-meo)\/([a-z0-9-]+?)(?:\.html)?\/?$/i);
+        if (!match) return { section: '', slug: '' };
+        const section = match[1].toLowerCase();
+        const slug = match[2];
+        if (slug === 'index' || slug.startsWith('_')) return { section: section, slug: '' };
+        return { section: section, slug: slug };
     }
 
-    function loadArticles() {
-        if (articlesCache) return Promise.resolve(articlesCache);
-        if (articlesPromise) return articlesPromise;
+    function normalizeIndexItem(raw, section) {
+        return {
+            section: section,
+            slug: raw.slug || '',
+            title: raw.title || '',
+            description: raw.description || '',
+            categoryLabel: raw.categoryLabel || '',
+            keywords: raw.keywords || '',
+            headings: Array.isArray(raw.headings) ? raw.headings : [],
+            content: raw.content || '',
+            _normTitle: normalizeVi(raw.title || ''),
+            _normKeywords: normalizeVi(raw.keywords || ''),
+            _normHeadings: normalizeVi((raw.headings || []).join(' ')),
+            _normDesc: normalizeVi(raw.description || ''),
+            _normContent: normalizeVi(raw.content || '')
+        };
+    }
 
-        articlesPromise = fetch(SEARCH_INDEX_URL)
-            .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.json();
-            })
-            .then(function (data) {
-                const list = Array.isArray(data && data.articles) ? data.articles : [];
-                articlesCache = list.map(function (a) {
-                    return {
-                        slug: a.slug || '',
-                        title: a.title || '',
-                        description: a.description || '',
-                        categoryLabel: a.categoryLabel || '',
-                        keywords: a.keywords || '',
-                        headings: Array.isArray(a.headings) ? a.headings : [],
-                        content: a.content || '',
-                        _normTitle: normalizeVi(a.title || ''),
-                        _normKeywords: normalizeVi(a.keywords || ''),
-                        _normHeadings: normalizeVi((a.headings || []).join(' ')),
-                        _normDesc: normalizeVi(a.description || ''),
-                        _normContent: normalizeVi(a.content || '')
-                    };
+    function loadKnowledge() {
+        if (knowledgeCache) return Promise.resolve(knowledgeCache);
+        if (knowledgePromise) return knowledgePromise;
+
+        const fetchJson = function (url) {
+            return fetch(url)
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .catch(function () {
+                    return null;
                 });
-                return articlesCache;
-            })
-            .catch(function () {
-                articlesCache = [];
-                return [];
+        };
+
+        knowledgePromise = Promise.all([fetchJson(CAM_INDEX_URL), fetchJson(WIKI_INDEX_URL)])
+            .then(function (results) {
+                const camData = results[0];
+                const wikiData = results[1];
+                const camList = Array.isArray(camData && camData.articles)
+                    ? camData.articles.map(function (a) { return normalizeIndexItem(a, 'cam-nang'); })
+                    : [];
+                const wikiList = Array.isArray(wikiData && wikiData.entries)
+                    ? wikiData.entries.map(function (e) { return normalizeIndexItem(e, 'wiki-meo'); })
+                    : [];
+
+                knowledgeCache = {
+                    all: wikiList.concat(camList),
+                    wikiCatalog: wikiList.map(function (e) {
+                        return { slug: e.slug, title: e.title };
+                    })
+                };
+                return knowledgeCache;
             });
 
-        return articlesPromise;
+        return knowledgePromise;
     }
 
     function extractRelevantExcerpt(article, tokens, maxChars) {
@@ -120,7 +144,6 @@
         if (text.length <= maxChars) return text;
         if (!tokens.length) return text.slice(0, maxChars);
 
-        // Find the first matching token in normalized text to center the excerpt around relevant info.
         const norm = article._normContent;
         let bestPos = -1;
         for (let i = 0; i < tokens.length; i += 1) {
@@ -130,30 +153,33 @@
             }
         }
 
-        const intro = text.slice(0, 650);
-        if (bestPos < 450) {
+        const intro = text.slice(0, 620);
+        if (bestPos < 420) {
             return text.slice(0, maxChars);
         }
 
         const ratio = bestPos / Math.max(1, norm.length);
-        const approxStart = Math.max(650, Math.floor(ratio * text.length) - 250);
+        const approxStart = Math.max(620, Math.floor(ratio * text.length) - 240);
         const remaining = maxChars - intro.length - 5;
         const bodySlice = text.slice(approxStart, approxStart + remaining);
         return intro + ' ... ' + bodySlice;
     }
 
-    function retrieveContextArticles(query, articles) {
-        if (!Array.isArray(articles) || !articles.length) return [];
+    function retrieveContextArticles(query, allItems) {
+        if (!Array.isArray(allItems) || !allItems.length) return [];
 
         const normQuery = normalizeVi(query);
         const tokens = tokenize(normQuery);
-        const currentSlug = getCurrentArticleSlug();
+        const current = getCurrentPageTarget();
 
-        const scored = articles.map(function (a) {
+        const scored = allItems.map(function (a) {
             let score = 0;
 
-            if (currentSlug && a.slug === currentSlug) {
-                score += 18;
+            if (current.slug && a.section === current.section && a.slug === current.slug) {
+                score += 20;
+            }
+            if (IS_WIKI_PAGE && a.section === 'wiki-meo') {
+                score += 2;
             }
 
             if (normQuery.length >= 4) {
@@ -179,16 +205,86 @@
 
         const top = scored
             .filter(function (item) {
-                return item.score >= 4;
+                return item.score >= 5;
             })
             .slice(0, 3);
 
         return top.map(function (item) {
             return {
+                section: item.article.section,
                 slug: item.article.slug,
                 title: item.article.title,
-                excerpt: extractRelevantExcerpt(item.article, tokens, 1800)
+                excerpt: extractRelevantExcerpt(item.article, tokens, 1700)
             };
+        });
+    }
+
+    // ===== CLIENT-SIDE IMAGE RESIZE & COMPRESSION =====
+    function compressImageFile(file) {
+        return new Promise(function (resolve, reject) {
+            if (!file || !file.type || !file.type.startsWith('image/')) {
+                reject(new Error('Vui lòng chọn tệp hình ảnh (JPG, PNG hoặc WebP).'));
+                return;
+            }
+            if (file.size > MAX_INPUT_FILE_BYTES) {
+                reject(new Error('Ảnh gốc quá lớn (>12MB). Vui lòng chọn ảnh nhẹ hơn nhé.'));
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onerror = function () {
+                reject(new Error('Không thể đọc tệp ảnh này.'));
+            };
+            reader.onload = function () {
+                const img = new Image();
+                img.onerror = function () {
+                    reject(new Error('Không thể giải mã hình ảnh. Hãy thử ảnh JPG hoặc PNG khác nhé.'));
+                };
+                img.onload = function () {
+                    let w = img.naturalWidth || img.width;
+                    let h = img.naturalHeight || img.height;
+                    if (!w || !h) {
+                        reject(new Error('Kích thước ảnh không hợp lệ.'));
+                        return;
+                    }
+                    if (w > MAX_IMAGE_EDGE || h > MAX_IMAGE_EDGE) {
+                        const scale = MAX_IMAGE_EDGE / Math.max(w, h);
+                        w = Math.max(1, Math.round(w * scale));
+                        h = Math.max(1, Math.round(h * scale));
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        reject(new Error('Trình duyệt không hỗ trợ xử lý ảnh.'));
+                        return;
+                    }
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    let quality = IMAGE_JPEG_QUALITY;
+                    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    while (dataUrl.length > 420 * 1024 && quality > 0.45) {
+                        quality -= 0.1;
+                        dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    }
+                    if (dataUrl.length > 460 * 1024) {
+                        reject(new Error('Ảnh vẫn quá nặng sau khi nén. Hãy thử ảnh nhỏ hơn nhé.'));
+                        return;
+                    }
+
+                    resolve({
+                        dataUrl: dataUrl,
+                        name: file.name || 'anh-meo.jpg',
+                        sizeKB: Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024))
+                    });
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
         });
     }
 
@@ -204,7 +300,7 @@
 
     function resolveSafeHref(rawHref) {
         const href = String(rawHref || '').trim();
-        if (href.startsWith('/cam-nang/')) {
+        if (href.startsWith('/cam-nang/') || href.startsWith('/wiki-meo/')) {
             return new URL(href.replace(/^\//, ''), SITE_ROOT).href;
         }
         if (/^https:\/\/(nhatromeo3t\.com|m\.me\/NhaTroMeo3T|www\.facebook\.com\/NhaTroMeo3T|zalo\.me\/0949527629)/i.test(href)) {
@@ -217,7 +313,6 @@
     }
 
     function formatInlineMarkdown(escapedLine) {
-        // Links: [text](url)
         let out = escapedLine.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_m, label, rawUrl) {
             const safe = resolveSafeHref(rawUrl);
             if (!safe) return label;
@@ -225,7 +320,6 @@
             const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
             return '<a href="' + escapeHtml(safe) + '"' + attrs + '>' + label + '</a>';
         });
-        // Bold: **text**
         out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         return out;
     }
@@ -269,7 +363,7 @@
         return htmlParts.join('') || '<p></p>';
     }
 
-    // ===== STORAGE =====
+    // ===== STORAGE (NEVER PERSIST BASE64 IMAGES) =====
     function loadStoredMessages() {
         try {
             const raw = sessionStorage.getItem(STORAGE_KEY);
@@ -284,7 +378,14 @@
 
     function saveStoredMessages() {
         try {
-            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-MAX_STORED_MESSAGES)));
+            const lightweight = messages.slice(-MAX_STORED_MESSAGES).map(function (m) {
+                return {
+                    role: m.role,
+                    content: m.content,
+                    sources: m.sources
+                };
+            });
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
         } catch {
             // ignore storage quota errors
         }
@@ -301,41 +402,70 @@
     }
 
     function getStarterSuggestions() {
-        const currentSlug = getCurrentArticleSlug();
-        if (currentSlug) {
+        const current = getCurrentPageTarget();
+        if (IS_WIKI_PAGE) {
             return [
-                'Tóm tắt nhanh bài này giúp mình',
-                'Giá gửi mèo tại Nhà Trọ Mèo 3T?',
-                'Mèo chưa tiêm phòng có gửi được không?',
-                'Mèo bị tiêu chảy nên xử lý sao?'
+                { label: '📷 Tải ảnh nhận diện giống mèo', action: 'photo' },
+                { label: 'Phân biệt Anh Lông Ngắn và Scottish Fold' },
+                { label: 'Giống mèo nào ít rụng lông, dễ nuôi?' },
+                { label: 'Mèo ta có những màu lông phổ biến nào?' }
+            ];
+        }
+        if (current.section === 'cam-nang' && current.slug) {
+            return [
+                { label: 'Tóm tắt nhanh bài này giúp mình' },
+                { label: '📷 Tải ảnh nhận diện giống mèo', action: 'photo' },
+                { label: 'Giá gửi mèo tại Nhà Trọ Mèo 3T?' },
+                { label: 'Mèo chưa tiêm phòng có gửi được không?' }
             ];
         }
         return [
-            'Giá gửi mèo tại Nhà Trọ Mèo 3T?',
-            'Mèo chưa tiêm phòng có gửi được không?',
-            'Mèo bị tiêu chảy nên làm gì?',
-            'Cách giúp mèo giảm stress khi đi gửi?'
+            { label: '📷 Nhận diện giống mèo qua ảnh', action: 'photo' },
+            { label: 'Giá gửi mèo tại Nhà Trọ Mèo 3T?' },
+            { label: 'Mèo chưa tiêm phòng có gửi được không?' },
+            { label: 'Cách giúp mèo giảm stress khi đi gửi?' }
         ];
     }
 
     function createWidget() {
         ensureStylesheet();
 
+        const fabLabel = IS_WIKI_PAGE ? 'Hỏi AI về mèo' : 'Hỏi Trợ lý 3T';
+        const titleText = IS_WIKI_PAGE ? 'Trợ lý Wiki Mèo' : 'Trợ lý Mèo 3T';
+        const subtitleText = IS_WIKI_PAGE
+            ? 'Nhận diện ảnh mèo &amp; giải đáp kiến thức mèo'
+            : 'Nhận diện ảnh mèo, chăm sóc &amp; gửi mèo';
+        const placeholderText = IS_WIKI_PAGE
+            ? 'Hỏi về giống mèo, tập tính hoặc tải ảnh mèo...'
+            : 'Hỏi về mèo, gửi mèo hoặc tải ảnh mèo...';
+
+        const contactBarHtml = IS_WIKI_PAGE
+            ? ''
+            : [
+                  '  <div class="meo-chat-contact-bar">',
+                  '    <span>Cần đặt phòng nhanh?</span>',
+                  '    <div class="meo-chat-contact-links">',
+                  '      <a class="meo-chat-contact-pill fb" href="https://m.me/NhaTroMeo3T" target="_blank" rel="noopener noreferrer">Facebook</a>',
+                  '      <a class="meo-chat-contact-pill zalo" href="https://zalo.me/0949527629" target="_blank" rel="noopener noreferrer">Zalo</a>',
+                  '    </div>',
+                  '  </div>'
+              ].join('\n');
+
         const root = document.createElement('div');
         root.className = 'meo-chat-root';
         root.innerHTML = [
-            '<button type="button" class="meo-chat-fab" id="meoChatFab" aria-label="Mở Trợ lý Mèo 3T" aria-expanded="false" aria-controls="meoChatPanel">',
+            '<button type="button" class="meo-chat-fab" id="meoChatFab" aria-label="Mở ' + titleText + '" aria-expanded="false" aria-controls="meoChatPanel">',
             '  <span class="meo-chat-fab-icon" aria-hidden="true">🐱</span>',
-            '  <span class="meo-chat-fab-label">Hỏi Trợ lý 3T</span>',
+            '  <span class="meo-chat-fab-label">' + fabLabel + '</span>',
             '  <span class="meo-chat-fab-dot" aria-hidden="true"></span>',
             '</button>',
-            '<section class="meo-chat-panel" id="meoChatPanel" role="dialog" aria-label="Trợ lý AI Nhà Trọ Mèo 3T" aria-hidden="true">',
+            '<section class="meo-chat-panel" id="meoChatPanel" role="dialog" aria-label="' + titleText + '" aria-hidden="true">',
             '  <header class="meo-chat-header">',
             '    <div class="meo-chat-header-info">',
             '      <div class="meo-chat-avatar" aria-hidden="true">🐱</div>',
             '      <div style="min-width:0">',
-            '        <h2 class="meo-chat-title">Trợ lý Mèo 3T</h2>',
-            '        <p class="meo-chat-subtitle">Giải đáp chăm sóc mèo &amp; gửi mèo</p>',
+            '        <h2 class="meo-chat-title">' + titleText + '</h2>',
+            '        <p class="meo-chat-subtitle">' + subtitleText + '</p>',
             '      </div>',
             '    </div>',
             '    <div class="meo-chat-header-actions">',
@@ -349,15 +479,21 @@
             '  </header>',
             '  <div class="meo-chat-messages" id="meoChatMessages" aria-live="polite"></div>',
             '  <div class="meo-chat-suggestions" id="meoChatSuggestions"></div>',
-            '  <div class="meo-chat-contact-bar">',
-            '    <span>Cần đặt phòng nhanh?</span>',
-            '    <div class="meo-chat-contact-links">',
-            '      <a class="meo-chat-contact-pill fb" href="https://m.me/NhaTroMeo3T" target="_blank" rel="noopener noreferrer">Facebook</a>',
-            '      <a class="meo-chat-contact-pill zalo" href="https://zalo.me/0949527629" target="_blank" rel="noopener noreferrer">Zalo</a>',
+            contactBarHtml,
+            '  <div class="meo-chat-attachment-preview" id="meoChatPreview" hidden>',
+            '    <img class="meo-chat-preview-thumb" id="meoChatPreviewImg" alt="Ảnh mèo đã chọn">',
+            '    <div class="meo-chat-preview-meta">',
+            '      <span class="meo-chat-preview-name" id="meoChatPreviewName"></span>',
+            '      <span class="meo-chat-preview-hint" id="meoChatPreviewHint">Sẵn sàng gửi để AI nhận diện</span>',
             '    </div>',
+            '    <button type="button" class="meo-chat-preview-remove" id="meoChatPreviewRemove" aria-label="Gỡ ảnh đã chọn">&times;</button>',
             '  </div>',
             '  <form class="meo-chat-form" id="meoChatForm">',
-            '    <textarea class="meo-chat-input" id="meoChatInput" rows="1" maxlength="600" placeholder="Hỏi về chăm sóc mèo hoặc gửi mèo..." aria-label="Nhập câu hỏi về mèo"></textarea>',
+            '    <input type="file" id="meoChatFileInput" accept="image/*" hidden aria-label="Tải ảnh bé mèo">',
+            '    <button type="button" class="meo-chat-attach" id="meoChatAttach" title="Tải ảnh mèo để hỏi AI" aria-label="Tải ảnh mèo để hỏi AI">',
+            '      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+            '    </button>',
+            '    <textarea class="meo-chat-input" id="meoChatInput" rows="1" maxlength="600" placeholder="' + placeholderText + '" aria-label="Nhập câu hỏi về mèo"></textarea>',
             '    <button type="submit" class="meo-chat-send" id="meoChatSend" aria-label="Gửi câu hỏi">',
             '      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 20.85 12.92c.81-.35.81-1.49 0-1.84L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>',
             '    </button>',
@@ -373,18 +509,36 @@
             resetBtn: document.getElementById('meoChatReset'),
             messagesEl: document.getElementById('meoChatMessages'),
             suggestionsEl: document.getElementById('meoChatSuggestions'),
+            previewEl: document.getElementById('meoChatPreview'),
+            previewImg: document.getElementById('meoChatPreviewImg'),
+            previewName: document.getElementById('meoChatPreviewName'),
+            previewHint: document.getElementById('meoChatPreviewHint'),
+            previewRemove: document.getElementById('meoChatPreviewRemove'),
+            fileInput: document.getElementById('meoChatFileInput'),
+            attachBtn: document.getElementById('meoChatAttach'),
             form: document.getElementById('meoChatForm'),
             input: document.getElementById('meoChatInput'),
             sendBtn: document.getElementById('meoChatSend')
         };
     }
 
-    function appendMessageElement(messagesEl, role, text, sources) {
+    function appendMessageElement(messagesEl, role, text, sources, imageDataUrl) {
         const bubble = document.createElement('div');
         bubble.className = 'meo-chat-msg ' + (role === 'user' ? 'meo-chat-msg-user' : 'meo-chat-msg-bot');
 
         if (role === 'user') {
-            bubble.textContent = text;
+            if (imageDataUrl) {
+                const img = document.createElement('img');
+                img.className = 'meo-chat-msg-photo';
+                img.src = imageDataUrl;
+                img.alt = 'Ảnh bé mèo người dùng gửi';
+                bubble.appendChild(img);
+            }
+            if (text) {
+                const p = document.createElement('p');
+                p.textContent = text;
+                bubble.appendChild(p);
+            }
         } else {
             bubble.innerHTML = renderMarkdown(text);
             appendSources(bubble, sources);
@@ -405,15 +559,17 @@
 
         const label = document.createElement('span');
         label.className = 'meo-chat-sources-label';
-        label.textContent = 'Bài cẩm nang tham khảo:';
+        label.textContent = 'Trang tham khảo:';
         wrap.appendChild(label);
 
         sources.slice(0, 3).forEach(function (src) {
             if (!src || !src.slug || !src.title) return;
+            const section = src.section === 'wiki-meo' ? 'wiki-meo' : 'cam-nang';
+            const icon = section === 'wiki-meo' ? '🐱 ' : '📖 ';
             const a = document.createElement('a');
             a.className = 'meo-chat-source-link';
-            a.href = new URL('cam-nang/' + src.slug, SITE_ROOT).href;
-            a.textContent = '📖 ' + src.title;
+            a.href = new URL(section + '/' + src.slug, SITE_ROOT).href;
+            a.textContent = icon + src.title;
             wrap.appendChild(a);
         });
 
@@ -424,43 +580,44 @@
 
     function renderWelcome(ui) {
         ui.messagesEl.innerHTML = '';
-        appendMessageElement(
-            ui.messagesEl,
-            'assistant',
-            'Xin chào Sen! 🐾 Mình là **Trợ lý Mèo 3T**.\nBạn có thể hỏi mình về chăm sóc sức khỏe, dinh dưỡng, hành vi mèo hoặc bảng giá & điều kiện gửi mèo tại **Nhà Trọ Mèo 3T** nhé!'
-        );
+        const welcomeText = IS_WIKI_PAGE
+            ? 'Xin chào! 🐾 Mình là **Trợ lý Wiki Mèo**.\nBạn có thể **tải ảnh bé mèo** (nhấn nút máy ảnh bên dưới) để AI nhận diện giống, màu lông & tập tính, hoặc hỏi bất kỳ kiến thức nào về các giống mèo nhé!'
+            : 'Xin chào Sen! 🐾 Mình là **Trợ lý Mèo 3T**.\nBạn có thể hỏi về chăm sóc, giống mèo, bảng giá gửi mèo hoặc **tải ảnh bé mèo** lên để AI nhận diện giống nhé!';
+        appendMessageElement(ui.messagesEl, 'assistant', welcomeText);
     }
 
-    function renderSuggestions(ui, onPick) {
+    function renderSuggestions(ui, onPick, onPhoto) {
         ui.suggestionsEl.innerHTML = '';
         if (messages.length > 0) {
             ui.suggestionsEl.style.display = 'none';
             return;
         }
         ui.suggestionsEl.style.display = 'flex';
-        getStarterSuggestions().forEach(function (text) {
+        getStarterSuggestions().forEach(function (item) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'meo-chat-chip';
-            btn.textContent = text;
+            btn.textContent = item.label;
             btn.addEventListener('click', function () {
-                onPick(text);
+                if (item.action === 'photo') {
+                    onPhoto();
+                } else {
+                    onPick(item.label);
+                }
             });
             ui.suggestionsEl.appendChild(btn);
         });
     }
 
-    function buildOfflineFallbackReply(contextArticles, reason) {
+    function buildOfflineFallbackReply(contextArticles) {
         const lines = [];
-        if (reason === 'unconfigured') {
-            lines.push('Trợ lý AI đang trong quá trình kết nối máy chủ. Tuy nhiên mình đã tìm thấy các bài Cẩm nang liên quan ngay trên trang:');
+        if (IS_WIKI_PAGE) {
+            lines.push('Trợ lý AI hiện đang tạm bận hoặc mất kết nối. Bạn có thể tra cứu trực tiếp trong [Danh mục Wiki Mèo](/wiki-meo/) hoặc [Cẩm nang nuôi mèo](/cam-nang/) bên dưới nhé!');
         } else {
-            lines.push('Trợ lý AI hiện đang tạm bận hoặc mất kết nối. Bạn có thể xem nhanh bài Cẩm nang liên quan bên dưới hoặc nhắn trực tiếp [Facebook Nhà Trọ Mèo 3T](https://m.me/NhaTroMeo3T) / [Zalo 094 952 7629](https://zalo.me/0949527629) để nhân viên hỗ trợ ngay nhé!');
+            lines.push('Trợ lý AI hiện đang tạm bận hoặc mất kết nối. Bạn có thể xem nhanh tài liệu liên quan bên dưới hoặc nhắn trực tiếp [Facebook Nhà Trọ Mèo 3T](https://m.me/NhaTroMeo3T) / [Zalo 094 952 7629](https://zalo.me/0949527629) để được hỗ trợ ngay nhé!');
         }
-
-        if (!contextArticles.length) {
-            lines.push('- Xem toàn bộ [Cẩm nang chăm sóc mèo](/cam-nang/)');
-            lines.push('- Liên hệ giữ phòng nhanh qua [Facebook](https://m.me/NhaTroMeo3T) hoặc [Zalo 094 952 7629](https://zalo.me/0949527629)');
+        if (!contextArticles.length && !IS_WIKI_PAGE) {
+            lines.push('- Xem [Wiki Mèo](/wiki-meo/) hoặc [Cẩm nang chăm sóc mèo](/cam-nang/)');
         }
         return lines.join('\n');
     }
@@ -484,7 +641,6 @@
             throw new Error(errMsg || ('HTTP ' + response.status));
         }
 
-        // Standard OpenAI SSE stream
         if (contentType.includes('text/event-stream') && response.body) {
             const reader = response.body.getReader();
             const decoder = new TextDecoder('utf-8');
@@ -519,7 +675,6 @@
             return fullText;
         }
 
-        // Non-streaming JSON fallback
         const data = await response.json();
         const text = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
             || (data && data.reply)
@@ -539,6 +694,22 @@
         const ui = createWidget();
         messages = loadStoredMessages();
 
+        function clearPendingAttachment() {
+            pendingAttachment = null;
+            ui.previewEl.hidden = true;
+            ui.previewImg.removeAttribute('src');
+            ui.previewName.textContent = '';
+            ui.fileInput.value = '';
+        }
+
+        function setPendingAttachment(att) {
+            pendingAttachment = att;
+            ui.previewImg.src = att.dataUrl;
+            ui.previewName.textContent = att.name;
+            ui.previewHint.textContent = 'Đã nén ~' + att.sizeKB + ' KB • Nhấn gửi để AI nhận diện';
+            ui.previewEl.hidden = false;
+        }
+
         function setOpen(nextState) {
             isOpen = nextState;
             ui.panel.classList.toggle('is-open', isOpen);
@@ -550,7 +721,7 @@
             document.body.classList.toggle('meo-chat-scroll-lock', isOpen && isMobile);
 
             if (isOpen) {
-                loadArticles();
+                loadKnowledge();
                 ui.messagesEl.scrollTop = ui.messagesEl.scrollHeight;
                 if (!isMobile) {
                     setTimeout(function () {
@@ -565,26 +736,69 @@
             messages.forEach(function (m) {
                 appendMessageElement(ui.messagesEl, m.role, m.content, m.sources);
             });
-            renderSuggestions(ui, handleSend);
+            renderSuggestions(ui, handleSend, function () {
+                ui.fileInput.click();
+            });
+        }
+
+        async function attachFile(file, suggestedPrompt, autoSend) {
+            if (!file) return;
+            if (!isOpen) setOpen(true);
+
+            try {
+                const compressed = await compressImageFile(file);
+                setPendingAttachment(compressed);
+                if (suggestedPrompt && !ui.input.value.trim()) {
+                    ui.input.value = suggestedPrompt;
+                    autoResizeTextarea(ui.input);
+                }
+                if (autoSend && !isBusy) {
+                    handleSend(ui.input.value);
+                } else {
+                    ui.input.focus();
+                }
+            } catch (err) {
+                appendMessageElement(
+                    ui.messagesEl,
+                    'assistant',
+                    err instanceof Error ? err.message : 'Không thể xử lý tệp ảnh này, bạn thử chọn ảnh khác nhé.'
+                );
+            }
         }
 
         async function handleSend(rawText) {
-            const text = String(rawText || '').trim();
-            if (!text || isBusy) return;
+            const typedText = String(rawText || '').trim();
+            const attachment = pendingAttachment;
+            if ((!typedText && !attachment) || isBusy) return;
+
+            const effectivePrompt = typedText || 'Hãy nhận diện giống mèo, màu lông và đặc điểm nổi bật của bé mèo trong ảnh này giúp mình nhé.';
+            const historyLabel = attachment
+                ? '[Đã gửi 1 ảnh mèo] ' + effectivePrompt
+                : effectivePrompt;
 
             isBusy = true;
             ui.sendBtn.disabled = true;
+            ui.attachBtn.disabled = true;
             ui.input.value = '';
             autoResizeTextarea(ui.input);
+            clearPendingAttachment();
 
             const historyBefore = messages.slice(-6).map(function (m) {
                 return { role: m.role, content: m.content };
             });
 
-            messages.push({ role: 'user', content: text });
+            messages.push({ role: 'user', content: historyLabel });
             saveStoredMessages();
-            appendMessageElement(ui.messagesEl, 'user', text);
-            renderSuggestions(ui, handleSend);
+            appendMessageElement(
+                ui.messagesEl,
+                'user',
+                typedText || 'Nhận diện giống mèo trong ảnh giúp mình nhé!',
+                null,
+                attachment ? attachment.dataUrl : ''
+            );
+            renderSuggestions(ui, handleSend, function () {
+                ui.fileInput.click();
+            });
 
             const botBubble = document.createElement('div');
             botBubble.className = 'meo-chat-msg meo-chat-msg-bot';
@@ -592,52 +806,67 @@
             ui.messagesEl.appendChild(botBubble);
             ui.messagesEl.scrollTop = ui.messagesEl.scrollHeight;
 
-            const articles = await loadArticles();
-            const contextArticles = retrieveContextArticles(text, articles);
+            const knowledge = await loadKnowledge();
+            const contextArticles = retrieveContextArticles(effectivePrompt, knowledge.all);
 
             if (!API_ENDPOINT) {
-                const fallbackText = buildOfflineFallbackReply(contextArticles, 'unconfigured');
+                const fallbackText = buildOfflineFallbackReply(contextArticles);
                 botBubble.innerHTML = renderMarkdown(fallbackText);
                 appendSources(botBubble, contextArticles);
                 messages.push({ role: 'assistant', content: fallbackText, sources: contextArticles });
                 saveStoredMessages();
                 isBusy = false;
                 ui.sendBtn.disabled = false;
+                ui.attachBtn.disabled = false;
                 ui.messagesEl.scrollTop = ui.messagesEl.scrollHeight;
                 return;
             }
 
             try {
-                const replyText = await streamChatResponse(
-                    {
-                        message: text,
-                        history: historyBefore,
-                        contextArticles: contextArticles,
-                        currentPage: document.title || window.location.pathname,
-                        stream: true
-                    },
-                    function (partial) {
-                        botBubble.innerHTML = renderMarkdown(partial);
-                        ui.messagesEl.scrollTop = ui.messagesEl.scrollHeight;
-                    }
-                );
+                const requestBody = {
+                    message: effectivePrompt,
+                    history: historyBefore,
+                    contextArticles: contextArticles,
+                    wikiCatalog: knowledge.wikiCatalog,
+                    currentPage: document.title || window.location.pathname,
+                    mode: IS_WIKI_PAGE ? 'wiki' : 'default',
+                    stream: true
+                };
+                if (attachment) {
+                    requestBody.image = attachment.dataUrl;
+                }
 
-                const finalReply = (replyText || '').trim() || buildOfflineFallbackReply(contextArticles, 'error');
+                const replyText = await streamChatResponse(requestBody, function (partial) {
+                    botBubble.innerHTML = renderMarkdown(partial);
+                    ui.messagesEl.scrollTop = ui.messagesEl.scrollHeight;
+                });
+
+                const finalReply = (replyText || '').trim() || buildOfflineFallbackReply(contextArticles);
                 botBubble.innerHTML = renderMarkdown(finalReply);
-                appendSources(botBubble, contextArticles);
-                messages.push({ role: 'assistant', content: finalReply, sources: contextArticles });
+                // Only attach automatic RAG source cards on text queries (for photo queries, AI cites exact Wiki links inline)
+                if (!attachment) {
+                    appendSources(botBubble, contextArticles);
+                }
+                messages.push({
+                    role: 'assistant',
+                    content: finalReply,
+                    sources: attachment ? [] : contextArticles
+                });
                 saveStoredMessages();
             } catch (err) {
                 const customErr = err instanceof Error && err.message && !err.message.startsWith('HTTP ')
                     ? err.message
-                    : buildOfflineFallbackReply(contextArticles, 'error');
+                    : buildOfflineFallbackReply(contextArticles);
                 botBubble.innerHTML = renderMarkdown(customErr);
-                appendSources(botBubble, contextArticles);
-                messages.push({ role: 'assistant', content: customErr, sources: contextArticles });
+                if (!attachment) {
+                    appendSources(botBubble, contextArticles);
+                }
+                messages.push({ role: 'assistant', content: customErr, sources: [] });
                 saveStoredMessages();
             } finally {
                 isBusy = false;
                 ui.sendBtn.disabled = false;
+                ui.attachBtn.disabled = false;
                 ui.messagesEl.scrollTop = ui.messagesEl.scrollHeight;
             }
         }
@@ -652,8 +881,38 @@
 
         ui.resetBtn.addEventListener('click', function () {
             messages = [];
+            clearPendingAttachment();
             saveStoredMessages();
             hydrateConversation();
+        });
+
+        ui.attachBtn.addEventListener('click', function () {
+            if (!isBusy) ui.fileInput.click();
+        });
+
+        ui.fileInput.addEventListener('change', function () {
+            const file = ui.fileInput.files && ui.fileInput.files[0];
+            if (file) {
+                attachFile(file, '', false);
+            }
+        });
+
+        ui.previewRemove.addEventListener('click', clearPendingAttachment);
+
+        // Allow pasting an image directly into the chat input
+        ui.input.addEventListener('paste', function (e) {
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i += 1) {
+                if (items[i].type && items[i].type.startsWith('image/')) {
+                    const file = items[i].getAsFile();
+                    if (file) {
+                        e.preventDefault();
+                        attachFile(file, '', false);
+                        return;
+                    }
+                }
+            }
         });
 
         ui.form.addEventListener('submit', function (e) {
@@ -678,7 +937,32 @@
             }
         });
 
+        // Public API for Wiki Mèo inline photo triggers
+        window.NhaTroMeo3TChat = {
+            open: function () {
+                setOpen(true);
+            },
+            openPhotoPicker: function (suggestedPrompt) {
+                setOpen(true);
+                if (suggestedPrompt && !ui.input.value.trim()) {
+                    ui.input.value = suggestedPrompt;
+                    autoResizeTextarea(ui.input);
+                }
+                ui.fileInput.click();
+            },
+            openWithFile: function (file, suggestedPrompt) {
+                attachFile(file, suggestedPrompt || '', true);
+            }
+        };
+
         hydrateConversation();
+
+        // Process any photo selected from Wiki Mèo before script finished booting
+        if (window.__NHATROMEO3T_PENDING_PHOTO && window.__NHATROMEO3T_PENDING_PHOTO.file) {
+            const pending = window.__NHATROMEO3T_PENDING_PHOTO;
+            window.__NHATROMEO3T_PENDING_PHOTO = null;
+            attachFile(pending.file, pending.prompt || '', true);
+        }
     }
 
     if (document.readyState === 'loading') {

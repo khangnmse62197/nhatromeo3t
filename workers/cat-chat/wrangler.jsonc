@@ -12,6 +12,7 @@
   "vars": {
     "ALLOWED_ORIGINS": "https://nhatromeo3t.com,https://www.nhatromeo3t.com",
     "OMNIROUTE_MODEL": "khang-combo",
-    "MAX_COMPLETION_TOKENS": "700"
+    "OMNIROUTE_VISION_MODEL": "",
+    "MAX_COMPLETION_TOKENS": "750"
   }
 }

@@ -6,8 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const BLOG_DIR = path.join(ROOT_DIR, 'cam-nang');
-const INDEX_HTML_PATH = path.join(BLOG_DIR, 'index.html');
-const OUTPUT_PATH = path.join(BLOG_DIR, 'search-index.json');
+const WIKI_DIR = path.join(ROOT_DIR, 'wiki-meo');
 
 const NAMED_ENTITIES = {
     amp: '&',
@@ -71,43 +70,38 @@ function stripTagsToText(html) {
     if (!html) return '';
     const withSpaces = html
         .replace(/<br\s*\/?>/gi, ' ')
-        .replace(/<\/?(p|div|li|ul|ol|h[1-6]|tr|td|th|blockquote|figure|figcaption|section|article|header|footer|table|thead|tbody)[^>]*>/gi, ' ')
+        .replace(/<\/?(p|div|li|ul|ol|h[1-6]|tr|td|th|blockquote|figure|figcaption|section|article|header|footer|table|thead|tbody|dl|dt|dd)[^>]*>/gi, ' ')
         .replace(/<[^>]+>/g, ' ');
     return decodeEntities(withSpaces).replace(/\s+/g, ' ').trim();
 }
 
-/**
- * Remove every <div ... class="...className..." ...>...</div> element using
- * balanced tag depth tracking so nested <div> children (like .article-cta-actions)
- * are removed completely instead of leaking trailing boilerplate text.
- */
-function removeDivByClass(html, className) {
-    const openDivRegex = new RegExp(
-        `<div\\b[^>]*\\bclass\\s*=\\s*(?:"[^"]*\\b${className}\\b[^"]*"|'[^']*\\b${className}\\b[^']*')[^>]*>`,
+function removeElementByClass(html, tagName, className) {
+    const openRegex = new RegExp(
+        `<${tagName}\\b[^>]*\\bclass\\s*=\\s*(?:"[^"]*\\b${className}\\b[^"]*"|'[^']*\\b${className}\\b[^']*')[^>]*>`,
         'gi'
     );
-    const divTokenRegex = /<\/?div\b[^>]*>/gi;
+    const tokenRegex = new RegExp(`</?${tagName}\\b[^>]*>`, 'gi');
 
     let result = html;
     let guard = 0;
 
     while (guard < 100) {
         guard += 1;
-        openDivRegex.lastIndex = 0;
-        const match = openDivRegex.exec(result);
+        openRegex.lastIndex = 0;
+        const match = openRegex.exec(result);
         if (!match) break;
 
         const startIdx = match.index;
         let depth = 1;
         let endIdx = -1;
 
-        divTokenRegex.lastIndex = openDivRegex.lastIndex;
+        tokenRegex.lastIndex = openRegex.lastIndex;
         let token;
-        while ((token = divTokenRegex.exec(result)) !== null) {
+        while ((token = tokenRegex.exec(result)) !== null) {
             if (token[0].startsWith('</')) {
                 depth -= 1;
                 if (depth === 0) {
-                    endIdx = divTokenRegex.lastIndex;
+                    endIdx = tokenRegex.lastIndex;
                     break;
                 }
             } else if (!token[0].endsWith('/>')) {
@@ -116,8 +110,7 @@ function removeDivByClass(html, className) {
         }
 
         if (endIdx === -1) {
-            // Unclosed div; strip only the opening tag to avoid infinite loop.
-            result = result.slice(0, startIdx) + result.slice(openDivRegex.lastIndex);
+            result = result.slice(0, startIdx) + result.slice(openRegex.lastIndex);
         } else {
             result = result.slice(0, startIdx) + ' ' + result.slice(endIdx);
         }
@@ -143,25 +136,29 @@ function getMetaContent(html, metaName) {
     return '';
 }
 
-function parseHubCards(indexHtml) {
+function parseHubCards(indexHtml, cardClass, attrName) {
     const cardMap = new Map();
-    const cardRegex = /<article\b[^>]*\bclass\s*=\s*"[^"]*\bblog-card\b[^"]*"[^>]*>([\s\S]*?)<\/article>/gi;
+    const cardRegex = new RegExp(
+        `<article\\b[^>]*\\bclass\\s*=\\s*"[^"]*\\b${cardClass}\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/article>`,
+        'gi'
+    );
+    const attrRegex = new RegExp(`\\b${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i');
     let order = 0;
     let match;
 
     while ((match = cardRegex.exec(indexHtml)) !== null) {
         const openTag = match[0].slice(0, match[0].indexOf('>') + 1);
         const inner = match[1];
-        const catMatch = openTag.match(/\bdata-category\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        const attrMatch = openTag.match(attrRegex);
         const hrefMatch = inner.match(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
         if (!hrefMatch) continue;
 
         const rawHref = (hrefMatch[1] ?? hrefMatch[2] ?? '').trim();
         const slug = path.basename(rawHref.split(/[?#]/)[0]).replace(/\.html$/i, '');
-        const category = (catMatch ? (catMatch[1] ?? catMatch[2] ?? '') : '').trim();
+        const attrVal = (attrMatch ? (attrMatch[1] ?? attrMatch[2] ?? '') : '').trim();
 
         if (!cardMap.has(slug)) {
-            cardMap.set(slug, { category, order });
+            cardMap.set(slug, { attrVal, order });
             order += 1;
         }
     }
@@ -171,7 +168,7 @@ function parseHubCards(indexHtml) {
 
 function extractArticleBody(html) {
     const primaryMatch = html.match(
-        /<article\b[^>]*\bclass\s*=\s*"[^"]*\barticle-card\b[^"]*\barticle-content\b[^"]*"[^>]*>([\s\S]*?)<\/article>/i
+        /<article\b[^>]*\bclass\s*=\s*"[^"]*\b(?:article-card|wiki-main)\b[^"]*"[^>]*>([\s\S]*?)<\/article>/i
     );
     if (primaryMatch) return primaryMatch[1];
 
@@ -197,13 +194,15 @@ function isNoindex(html) {
     return robots.includes('noindex');
 }
 
-function main() {
-    if (!fs.existsSync(INDEX_HTML_PATH)) {
-        throw new Error(`Missing hub page: ${INDEX_HTML_PATH}`);
+function buildCamNangIndex() {
+    const indexHtmlPath = path.join(BLOG_DIR, 'index.html');
+    const outputPath = path.join(BLOG_DIR, 'search-index.json');
+    if (!fs.existsSync(indexHtmlPath)) {
+        throw new Error(`Missing hub page: ${indexHtmlPath}`);
     }
 
-    const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
-    const hubCards = parseHubCards(indexHtml);
+    const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+    const hubCards = parseHubCards(indexHtml, 'blog-card', 'data-category');
 
     const files = fs.readdirSync(BLOG_DIR)
         .filter((f) => f.endsWith('.html'))
@@ -217,10 +216,7 @@ function main() {
     for (const file of files) {
         const filePath = path.join(BLOG_DIR, file);
         const html = fs.readFileSync(filePath, 'utf8');
-
-        if (isNoindex(html)) {
-            continue;
-        }
+        if (isNoindex(html)) continue;
 
         const h1Match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
         const title = h1Match ? stripTagsToText(h1Match[1]) : '';
@@ -232,24 +228,20 @@ function main() {
 
         const slug = file.replace(/\.html$/i, '');
         const hubEntry = hubCards.get(slug);
-        const category = (hubEntry && hubEntry.category) || inferCategoryFromLabel(categoryLabel);
+        const category = (hubEntry && hubEntry.attrVal) || inferCategoryFromLabel(categoryLabel);
 
         let bodyHtml = extractArticleBody(html);
         bodyHtml = bodyHtml
             .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
             .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
-        bodyHtml = removeDivByClass(bodyHtml, 'toc-box');
-        bodyHtml = removeDivByClass(bodyHtml, 'article-cta');
+        bodyHtml = removeElementByClass(bodyHtml, 'div', 'toc-box');
+        bodyHtml = removeElementByClass(bodyHtml, 'div', 'article-cta');
 
         const headings = extractHeadings(bodyHtml);
         const content = stripTagsToText(bodyHtml);
 
-        if (!title) {
-            warnings.push(`Article "${file}" is missing an <h1> title.`);
-        }
-        if (!hubEntry) {
-            warnings.push(`Article "${file}" is not linked from cam-nang/index.html.`);
-        }
+        if (!title) warnings.push(`cam-nang/${file} is missing an <h1> title.`);
+        if (!hubEntry) warnings.push(`cam-nang/${file} is not linked from cam-nang/index.html.`);
 
         indexedSlugs.add(slug);
         articles.push({
@@ -282,16 +274,99 @@ function main() {
         return a.slug.localeCompare(b.slug);
     });
 
-    const payload = {
-        version: 1,
-        articles
-    };
-
-    const json = JSON.stringify(payload, null, 2) + '\n';
-    fs.writeFileSync(OUTPUT_PATH, json, 'utf8');
-
+    const json = JSON.stringify({ version: 1, articles }, null, 2) + '\n';
+    fs.writeFileSync(outputPath, json, 'utf8');
     const sizeKB = (Buffer.byteLength(json, 'utf8') / 1024).toFixed(1);
-    console.log(`Generated ${path.relative(ROOT_DIR, OUTPUT_PATH)} (${articles.length} articles, ${sizeKB} KB).`);
+    console.log(`Generated ${path.relative(ROOT_DIR, outputPath)} (${articles.length} articles, ${sizeKB} KB).`);
+    return warnings;
+}
+
+function buildWikiIndex() {
+    if (!fs.existsSync(WIKI_DIR)) return [];
+    const indexHtmlPath = path.join(WIKI_DIR, 'index.html');
+    const outputPath = path.join(WIKI_DIR, 'search-index.json');
+    if (!fs.existsSync(indexHtmlPath)) {
+        throw new Error(`Missing wiki hub page: ${indexHtmlPath}`);
+    }
+
+    const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+    const hubCards = parseHubCards(indexHtml, 'breed-card', 'data-tags');
+
+    const files = fs.readdirSync(WIKI_DIR)
+        .filter((f) => f.endsWith('.html'))
+        .filter((f) => f !== 'index.html' && !f.startsWith('_'))
+        .sort();
+
+    const warnings = [];
+    const entries = [];
+    const indexedSlugs = new Set();
+
+    for (const file of files) {
+        const filePath = path.join(WIKI_DIR, file);
+        const html = fs.readFileSync(filePath, 'utf8');
+        if (isNoindex(html)) continue;
+
+        const h1Match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+        const title = h1Match ? stripTagsToText(h1Match[1]) : '';
+        const description = getMetaContent(html, 'description');
+        const keywords = getMetaContent(html, 'keywords');
+
+        const slug = file.replace(/\.html$/i, '');
+        const hubEntry = hubCards.get(slug);
+        const tags = (hubEntry && hubEntry.attrVal ? hubEntry.attrVal.split(/\s+/).filter(Boolean) : []);
+
+        let bodyHtml = extractArticleBody(html);
+        bodyHtml = bodyHtml
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+            .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+        bodyHtml = removeElementByClass(bodyHtml, 'div', 'toc-box');
+        bodyHtml = removeElementByClass(bodyHtml, 'section', 'wiki-related-section');
+
+        const headings = extractHeadings(bodyHtml);
+        const content = stripTagsToText(bodyHtml);
+
+        if (!title) warnings.push(`wiki-meo/${file} is missing an <h1> title.`);
+        if (!hubEntry) warnings.push(`wiki-meo/${file} is not linked from wiki-meo/index.html.`);
+
+        indexedSlugs.add(slug);
+        entries.push({
+            slug,
+            title,
+            description,
+            tags,
+            keywords,
+            headings,
+            content
+        });
+    }
+
+    for (const slug of hubCards.keys()) {
+        if (!indexedSlugs.has(slug)) {
+            const targetPath = path.join(WIKI_DIR, `${slug}.html`);
+            if (!fs.existsSync(targetPath)) {
+                warnings.push(`Hub card in wiki-meo/index.html points to missing file "${slug}".`);
+            } else {
+                warnings.push(`Wiki hub card "${slug}" exists on disk but was skipped (noindex or underscore prefix).`);
+            }
+        }
+    }
+
+    entries.sort((a, b) => {
+        const orderA = hubCards.has(a.slug) ? hubCards.get(a.slug).order : Number.MAX_SAFE_INTEGER;
+        const orderB = hubCards.has(b.slug) ? hubCards.get(b.slug).order : Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) return orderA - orderB;
+        return a.slug.localeCompare(b.slug);
+    });
+
+    const json = JSON.stringify({ version: 1, entries }, null, 2) + '\n';
+    fs.writeFileSync(outputPath, json, 'utf8');
+    const sizeKB = (Buffer.byteLength(json, 'utf8') / 1024).toFixed(1);
+    console.log(`Generated ${path.relative(ROOT_DIR, outputPath)} (${entries.length} wiki entries, ${sizeKB} KB).`);
+    return warnings;
+}
+
+function main() {
+    const warnings = [...buildCamNangIndex(), ...buildWikiIndex()];
     if (warnings.length > 0) {
         console.warn(`Warnings (${warnings.length}):`);
         for (const w of warnings) {
