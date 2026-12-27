@@ -33,6 +33,7 @@
     const CAM_INDEX_URL = new URL('cam-nang/search-index.json', SITE_ROOT).href;
     const WIKI_INDEX_URL = new URL('wiki-meo/search-index.json', SITE_ROOT).href;
     const CSS_URL = new URL('chatbot/cat-chat.css', SITE_ROOT).href;
+    const MASCOT_IMG_URL = new URL('chatbot/cat-mascot-3d.png', SITE_ROOT).href;
 
     const STOPWORDS = new Set([
         'la', 'gi', 'co', 'khong', 'ko', 'sao', 'cho', 'cua', 'va', 'voi',
@@ -430,7 +431,7 @@
     function createWidget() {
         ensureStylesheet();
 
-        const fabLabel = IS_WIKI_PAGE ? 'Hỏi AI về mèo' : 'Hỏi Trợ lý 3T';
+        const fabLabel = IS_WIKI_PAGE ? 'Hỏi Wiki Mèo nhé!' : 'Hỏi Trợ lý 3T nhé!';
         const titleText = IS_WIKI_PAGE ? 'Trợ lý Wiki Mèo' : 'Trợ lý Mèo 3T';
         const subtitleText = IS_WIKI_PAGE
             ? 'Nhận diện ảnh mèo &amp; giải đáp kiến thức mèo'
@@ -455,14 +456,22 @@
         root.className = 'meo-chat-root';
         root.innerHTML = [
             '<button type="button" class="meo-chat-fab" id="meoChatFab" aria-label="Mở ' + titleText + '" aria-expanded="false" aria-controls="meoChatPanel">',
-            '  <span class="meo-chat-fab-icon" aria-hidden="true">🐱</span>',
-            '  <span class="meo-chat-fab-label">' + fabLabel + '</span>',
-            '  <span class="meo-chat-fab-dot" aria-hidden="true"></span>',
+            '  <span class="meo-chat-fab-bubble" aria-hidden="true">',
+            '    <span class="meo-chat-fab-dot"></span>',
+            '    <span class="meo-chat-fab-label">' + fabLabel + '</span>',
+            '  </span>',
+            '  <span class="meo-chat-fab-mascot" aria-hidden="true">',
+            '    <img class="meo-chat-fab-img" src="' + MASCOT_IMG_URL + '" width="78" height="106" alt="" loading="lazy" decoding="async">',
+            '    <span class="meo-chat-fab-glint"></span>',
+            '  </span>',
+            '  <span class="meo-chat-fab-close-icon" aria-hidden="true">',
+            '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+            '  </span>',
             '</button>',
             '<section class="meo-chat-panel" id="meoChatPanel" role="dialog" aria-label="' + titleText + '" aria-hidden="true">',
             '  <header class="meo-chat-header">',
             '    <div class="meo-chat-header-info">',
-            '      <div class="meo-chat-avatar" aria-hidden="true">🐱</div>',
+            '      <div class="meo-chat-avatar" aria-hidden="true"><img src="' + MASCOT_IMG_URL + '" width="38" height="51" alt="" loading="lazy" decoding="async"></div>',
             '      <div style="min-width:0">',
             '        <h2 class="meo-chat-title">' + titleText + '</h2>',
             '        <p class="meo-chat-subtitle">' + subtitleText + '</p>',
