@@ -37,7 +37,7 @@
     justify-content: center;
     overflow: visible;
     transform: translate3d(0, 30px, 0);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -145,46 +145,11 @@
     animation: meoOnlinePulse 2.6s ease-out infinite;
 }
 
-.meo-chat-fab-close-icon {
-    display: none;
-    width: 22px;
-    height: 22px;
-    align-items: center;
-    justify-content: center;
-}
-
-.meo-chat-fab-close-icon svg {
-    width: 20px;
-    height: 20px;
-}
-
-/* Open state: compact circular close pill at bottom-right */
+/* Open state: hide launcher smoothly (header already provides close X button) */
 .meo-chat-fab.is-open {
-    transform: none;
-    right: 20px;
-    bottom: max(18px, env(safe-area-inset-bottom, 18px));
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
-    box-shadow: 0 8px 22px rgba(245, 124, 0, 0.36);
-    align-items: center;
-    justify-content: center;
-}
-
-.meo-chat-fab.is-open:hover,
-.meo-chat-fab.is-open:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 26px rgba(245, 124, 0, 0.44);
-}
-
-.meo-chat-fab.is-open .meo-chat-fab-mascot,
-.meo-chat-fab.is-open .meo-chat-fab-bubble {
-    display: none;
-}
-
-.meo-chat-fab.is-open .meo-chat-fab-close-icon {
-    display: inline-flex;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 120%, 0);
 }
 
 @keyframes meoCatPeekBottom {
@@ -244,11 +209,11 @@
 .meo-chat-panel {
     position: fixed;
     right: 20px;
-    bottom: 88px;
+    bottom: 20px;
     z-index: var(--meo-chat-z);
     width: 390px;
     max-width: calc(100vw - 32px);
-    height: min(600px, calc(100dvh - 116px));
+    height: min(600px, calc(100dvh - 48px));
     background: var(--meo-chat-bg);
     border: 1px solid var(--meo-chat-border);
     border-radius: 20px;
@@ -691,13 +656,14 @@
     flex: 1;
     min-height: 42px;
     max-height: 112px;
-    padding: 10px 13px;
+    padding: 9px 13px;
     border: 1.5px solid #EBDAB8;
     border-radius: 14px;
     background: #FFFDF9;
     color: var(--meo-chat-ink);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     line-height: 1.4;
+    overflow-y: hidden;
     resize: none;
     outline: none;
     transition: border-color 0.15s ease;

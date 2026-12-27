@@ -434,11 +434,11 @@
         const fabLabel = IS_WIKI_PAGE ? 'Hỏi Wiki Mèo nhé!' : 'Hỏi Trợ lý 3T nhé!';
         const titleText = IS_WIKI_PAGE ? 'Trợ lý Wiki Mèo' : 'Trợ lý Mèo 3T';
         const subtitleText = IS_WIKI_PAGE
-            ? 'Nhận diện ảnh mèo &amp; giải đáp kiến thức mèo'
-            : 'Nhận diện ảnh mèo, chăm sóc &amp; gửi mèo';
+            ? 'Kiến thức mèo &amp; nhận diện ảnh'
+            : 'Chăm sóc, gửi mèo &amp; nhận diện ảnh';
         const placeholderText = IS_WIKI_PAGE
-            ? 'Hỏi về giống mèo, tập tính hoặc tải ảnh mèo...'
-            : 'Hỏi về mèo, gửi mèo hoặc tải ảnh mèo...';
+            ? 'Hỏi Wiki Mèo hoặc gửi ảnh...'
+            : 'Hỏi về mèo hoặc gửi ảnh...';
 
         const contactBarHtml = IS_WIKI_PAGE
             ? ''
@@ -463,9 +463,6 @@
             '  <span class="meo-chat-fab-mascot" aria-hidden="true">',
             '    <img class="meo-chat-fab-img" src="' + MASCOT_IMG_URL + '" width="78" height="106" alt="" loading="lazy" decoding="async">',
             '    <span class="meo-chat-fab-glint"></span>',
-            '  </span>',
-            '  <span class="meo-chat-fab-close-icon" aria-hidden="true">',
-            '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
             '  </span>',
             '</button>',
             '<section class="meo-chat-panel" id="meoChatPanel" role="dialog" aria-label="' + titleText + '" aria-hidden="true">',
@@ -694,7 +691,9 @@
 
     function autoResizeTextarea(el) {
         el.style.height = 'auto';
-        el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+        const nextHeight = Math.min(el.scrollHeight, 112);
+        el.style.height = nextHeight + 'px';
+        el.style.overflowY = el.scrollHeight > 112 ? 'auto' : 'hidden';
     }
 
     function init() {
