@@ -1154,6 +1154,25 @@ body {
     color: rgba(255, 255, 255, 0.58);
 }
 
+.green-web-badge {
+    display: inline-block;
+    margin-top: 0.9rem;
+    border-radius: 8px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.green-web-badge:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
+}
+
+.green-web-badge img {
+    display: block;
+    width: 160px;
+    height: auto;
+    border-radius: 6px;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 960px) {
     .wiki-layout {
