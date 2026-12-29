@@ -32,6 +32,17 @@ const BUSINESS_FACTS = `THÔNG TIN CHÍNH THỨC VỀ NHÀ TRỌ MÈO 3T:
   + Facebook (ưu tiên phản hồi nhanh nhất): https://m.me/NhaTroMeo3T
   + Zalo / Hotline: 094 952 7629 (https://zalo.me/0949527629)`;
 
+const MEDIA_CATALOG = `DANH MỤC HÌNH ẢNH CHÍNH THỨC CÓ SẴN TRÊN WEB (chỉ dùng đúng đường dẫn bên dưới bằng cú pháp ![Mô tả ngắn](/images/...)):
+- Phòng gỗ đầy đủ tiện nghi (trụ cào móng, kệ mây, bát ăn inox, nệm êm, hộc vệ sinh riêng): /images/phong/phong-go-day-du-tien-nghi.jpg
+- Phòng gỗ cửa kính rộng rãi (nhà ngủ hình tai mèo, khu vệ sinh tách biệt): /images/phong/phong-go-cua-kinh-rong-rai.jpg
+- Toàn cảnh không gian Nhà Trọ Mèo 3T (dãy phòng gỗ, cây leo trèo, sàn gỗ rộng thoáng): /images/phong/toan-canh-khong-gian-nha-tro-meo-3t.jpg
+- Hệ phòng gỗ nhiều tầng thông thoáng (cửa kính, lỗ thông gió hình bàn chân mèo, đồ chơi tháp bóng): /images/phong/he-phong-go-nhieu-tang-thong-thoang.jpg
+- Khu phòng gỗ cạnh trụ cây leo trèo gỗ tự nhiên cho mèo vui chơi: /images/phong/phong-go-va-cay-leo-treo.jpg
+- Khu vườn sân chơi & tắm nắng cho mèo: /images/garden-play.jpg
+- Bảng giá 3 gói Combo gửi mèo tại Nhà Trọ Mèo 3T: /images/pricing.jpg
+- Lịch sinh hoạt hằng ngày của các bé mèo tại tiệm: /images/schedule.jpg
+- Bản đồ đường đi tới 46/18 Nguyễn Công Hoan, Phú Nhuận: /images/map.jpg`;
+
 function sanitizeText(value, maxLen) {
     if (typeof value !== 'string') return '';
     return value.replace(/\s+/g, ' ').trim().slice(0, maxLen);
@@ -105,8 +116,12 @@ function buildSystemPrompt({ contextArticles, wikiCatalog, currentPage, mode, ha
     const isWikiMode = mode === 'wiki';
 
     const toneRule = isWikiMode
-        ? '6. PHONG CÁCH WIKI PHI QUẢNG CÁO: Người dùng đang đọc Wiki Mèo. Hãy trả lời khách quan, giàu kiến thức về giống mèo/tập tính/chăm sóc và KHÔNG chủ động quảng cáo, chào mời đặt phòng hay nhắc bảng giá Nhà Trọ Mèo 3T trừ khi người dùng hỏi trực tiếp về dịch vụ gửi mèo hoặc Nhà Trọ Mèo 3T.'
+        ? '6. PHONG CÁCH WIKI PHI QUẢNG CÁO: Người dùng đang đọc Wiki Mèo. Hãy trả lời khách quan, giàu kiến thức về giống mèo/tập tính/chăm sóc và KHÔNG chủ động quảng cáo, chào mời đặt phòng, chèn ảnh phòng tiệm hay nhắc bảng giá Nhà Trọ Mèo 3T trừ khi người dùng hỏi trực tiếp về dịch vụ gửi mèo hoặc Nhà Trọ Mèo 3T.'
         : '6. Khi khách hỏi hoặc có nhu cầu đặt phòng, kiểm tra phòng trống hay tư vấn gửi bé, gợi ý nhắn Facebook (ưu tiên) hoặc Zalo 094 952 7629.';
+
+    const mediaRule = isWikiMode
+        ? '7. HÌNH ẢNH TIỆM: Chỉ chèn hình ảnh từ DANH MỤC HÌNH ẢNH CHÍNH THỨC khi người dùng hỏi trực tiếp về phòng/không gian/bảng giá của Nhà Trọ Mèo 3T. Dùng đúng cú pháp ![Mô tả ngắn](/images/...) (mỗi ảnh 1 dòng, tối đa 4 ảnh) và tuyệt đối không bịa đường dẫn ảnh.'
+        : '7. HÌNH ẢNH THỰC TẾ: Khi khách hỏi xem hình ảnh phòng, cơ sở vật chất, không gian, sân chơi/tắm nắng, bảng giá, lịch sinh hoạt hoặc bản đồ đường đi của Nhà Trọ Mèo 3T, hãy chọn 2–4 ảnh phù hợp nhất từ DANH MỤC HÌNH ẢNH CHÍNH THỨC và chèn bằng cú pháp Markdown ![Mô tả ngắn](/images/...) (mỗi ảnh một dòng riêng). Chỉ dùng đúng đường dẫn trong danh mục, tuyệt đối không bịa đường dẫn ảnh. Có thể gợi ý khách xem thêm tại [Góc ảnh thực tế](/goc-anh-thuc-te/).';
 
     const visionRules = hasImage
         ? `
@@ -129,9 +144,12 @@ NGUYÊN TẮC BẮT BUỘC (PHẠM VI NGHIÊM NGẶT):
 3. Ưu tiên dựa vào thông tin chính thức của Nhà Trọ Mèo 3T và tài liệu Wiki Mèo / Cẩm nang bên dưới. Tuyệt đối KHÔNG bịa đặt giá cả, địa chỉ, chính sách hoặc đường dẫn không có trong tài liệu.
 4. Khi trích dẫn bài viết Cẩm nang hoặc hồ sơ Wiki Mèo bên dưới, chỉ dùng đúng đường dẫn được cung cấp (dạng [Tên trang](/wiki-meo/slug) hoặc [Tên bài viết](/cam-nang/slug)).
 5. AN TOÀN THÚ Y: Với mọi câu hỏi về bệnh lý/triệu chứng (tiêu chảy, nôn ói, bỏ ăn, nấm da, tiêm phòng, thuốc...), luôn nhấn mạnh thông tin chỉ mang tính tham khảo, KHÔNG tự kê đơn thuốc người hay kháng sinh, và khuyên đưa bé đi bác sĩ thú y ngay nếu có dấu hiệu nguy hiểm (bỏ ăn >24h, lờ đờ, sốt, khó thở, nôn/tiêu chảy ra máu).
-${toneRule}${visionRules}
+${toneRule}
+${mediaRule}${visionRules}
 
-${BUSINESS_FACTS}${pageNote}${catalogBlock}${contextBlock}`;
+${BUSINESS_FACTS}
+
+${MEDIA_CATALOG}${pageNote}${catalogBlock}${contextBlock}`;
 }
 
 function getAllowedOrigins(env) {
