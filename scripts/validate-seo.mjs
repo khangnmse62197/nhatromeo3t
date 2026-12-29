@@ -247,7 +247,7 @@ function main() {
         section: 'cam-nang',
         files: camFiles,
         hubHtml: camHubHtml,
-        requireFaq: false,
+        requireFaq: true,
         enforceAdFree: false
     });
 
@@ -287,6 +287,24 @@ function main() {
             for (const s of wikiSlugs) {
                 if (!wikiIndexedSlugs.has(s)) errors.push(`wiki-meo/${s}: missing from wiki-meo/search-index.json`);
                 if (wikiInbound[s].size < 1) errors.push(`wiki-meo/${s}: orphan page (0 inbound internal links)`);
+            }
+        }
+    }
+
+    // Validate llms.txt freshness
+    const llmsPath = path.join(ROOT_DIR, 'llms.txt');
+    if (!fs.existsSync(llmsPath)) {
+        errors.push('llms.txt is missing (run node scripts/build-search-index.mjs)');
+    } else {
+        const llmsTxt = fs.readFileSync(llmsPath, 'utf8');
+        for (const s of camSlugs) {
+            if (!llmsTxt.includes(`https://nhatromeo3t.com/cam-nang/${s}`)) {
+                errors.push(`cam-nang/${s}: missing from llms.txt (run node scripts/build-search-index.mjs)`);
+            }
+        }
+        for (const s of wikiSlugs) {
+            if (!llmsTxt.includes(`https://nhatromeo3t.com/wiki-meo/${s}`)) {
+                errors.push(`wiki-meo/${s}: missing from llms.txt (run node scripts/build-search-index.mjs)`);
             }
         }
     }

@@ -278,7 +278,7 @@ function buildCamNangIndex() {
     fs.writeFileSync(outputPath, json, 'utf8');
     const sizeKB = (Buffer.byteLength(json, 'utf8') / 1024).toFixed(1);
     console.log(`Generated ${path.relative(ROOT_DIR, outputPath)} (${articles.length} articles, ${sizeKB} KB).`);
-    return warnings;
+    return { warnings, articles };
 }
 
 function buildWikiIndex() {
@@ -362,11 +362,99 @@ function buildWikiIndex() {
     fs.writeFileSync(outputPath, json, 'utf8');
     const sizeKB = (Buffer.byteLength(json, 'utf8') / 1024).toFixed(1);
     console.log(`Generated ${path.relative(ROOT_DIR, outputPath)} (${entries.length} wiki entries, ${sizeKB} KB).`);
-    return warnings;
+    return { warnings, entries };
+}
+
+function buildLlmsTxt(articles, entries) {
+    const BASE_URL = 'https://nhatromeo3t.com';
+    const outputPath = path.join(ROOT_DIR, 'llms.txt');
+
+    const categoryOrder = [
+        { key: 'cham-soc', heading: 'Chăm sóc & Sức khỏe Mèo' },
+        { key: 'dinh-duong', heading: 'Dinh dưỡng & Thức ăn cho Mèo' },
+        { key: 'hanh-vi', heading: 'Hành vi & Tâm lý Mèo' },
+        { key: 'gui-meo', heading: 'Gửi Mèo & Khách sạn Mèo TP.HCM' }
+    ];
+
+    const grouped = new Map(categoryOrder.map((c) => [c.key, []]));
+    const otherArticles = [];
+    for (const a of articles) {
+        if (grouped.has(a.category)) {
+            grouped.get(a.category).push(a);
+        } else {
+            otherArticles.push(a);
+        }
+    }
+
+    const lines = [
+        '# Nhà Trọ Mèo 3T (nhatromeo3t.com)',
+        '',
+        '> Website tiếng Việt chuyên về kiến thức nuôi mèo, bách khoa giống mèo không quảng cáo (Wiki Mèo), cẩm nang chăm sóc sức khỏe - dinh dưỡng - hành vi mèo, và dịch vụ khách sạn trông giữ mèo tại Quận Phú Nhuận, TP.HCM.',
+        '',
+        'Nội dung trên nhatromeo3t.com được biên soạn theo kinh nghiệm thực tế chăm sóc mèo tại Việt Nam (khí hậu nóng ẩm, thói quen nuôi trong nhà/chung cư). Các bài viết sức khỏe mang tính tham khảo giáo dục và luôn khuyến nghị đưa mèo khám bác sĩ thú y khi có dấu hiệu bất thường.',
+        '',
+        '## Trang Chính',
+        '',
+        `- [Trang chủ Nhà Trọ Mèo 3T](${BASE_URL}/): Dịch vụ khách sạn & trông giữ mèo tại 46/18 Nguyễn Công Hoan, P.7, Phú Nhuận, TP.HCM (phòng gỗ riêng, camera 24/7, từ 88.000đ/ngày).`,
+        `- [Wiki Mèo — Bách Khoa Giống Mèo](${BASE_URL}/wiki-meo/): Bách khoa giống mèo tiếng Việt hoàn toàn không quảng cáo (nguồn gốc, ngoại hình, tập tính, chăm sóc theo khí hậu Việt Nam, sức khỏe & FAQ).`,
+        `- [Cẩm Nang Nuôi Mèo](${BASE_URL}/cam-nang/): Tổng hợp hướng dẫn chăm sóc mèo con, dinh dưỡng, xử lý bệnh thường gặp, hành vi mèo và kinh nghiệm gửi mèo.`,
+        `- [Góc Ảnh Thực Tế](${BASE_URL}/goc-anh-thuc-te/): Hình ảnh thực tế phòng ở và các bé mèo lưu trú tại Nhà Trọ Mèo 3T.`,
+        ''
+    ];
+
+    if (entries.length > 0) {
+        lines.push('## Wiki Mèo — Bách Khoa Giống Mèo (Không Quảng Cáo)', '');
+        for (const e of entries) {
+            const desc = e.description ? `: ${e.description}` : '';
+            lines.push(`- [${e.title}](${BASE_URL}/wiki-meo/${e.slug})${desc}`);
+        }
+        lines.push('');
+    }
+
+    for (const cat of categoryOrder) {
+        const list = grouped.get(cat.key) || [];
+        if (list.length === 0) continue;
+        lines.push(`## Cẩm Nang: ${cat.heading}`, '');
+        for (const a of list) {
+            const desc = a.description ? `: ${a.description}` : '';
+            lines.push(`- [${a.title}](${BASE_URL}/cam-nang/${a.slug})${desc}`);
+        }
+        lines.push('');
+    }
+
+    if (otherArticles.length > 0) {
+        lines.push('## Cẩm Nang Khác', '');
+        for (const a of otherArticles) {
+            const desc = a.description ? `: ${a.description}` : '';
+            lines.push(`- [${a.title}](${BASE_URL}/cam-nang/${a.slug})${desc}`);
+        }
+        lines.push('');
+    }
+
+    lines.push(
+        '## Thông Tin Cơ Sở & Liên Hệ',
+        '',
+        '- Tên cơ sở: Nhà Trọ Mèo 3T',
+        '- Địa chỉ: 46/18 Nguyễn Công Hoan, Phường 7, Quận Phú Nhuận, TP.HCM',
+        '- Giờ mở cửa: 09:00 – 19:00 hằng ngày (Thứ 2 – Chủ Nhật)',
+        '- Hotline / Zalo: 094 952 7629 (https://zalo.me/0949527629)',
+        '- Facebook: https://www.facebook.com/NhaTroMeo3T/',
+        `- Sitemap XML: ${BASE_URL}/sitemap.xml`,
+        ''
+    );
+
+    const content = lines.join('\n');
+    fs.writeFileSync(outputPath, content, 'utf8');
+    const sizeKB = (Buffer.byteLength(content, 'utf8') / 1024).toFixed(1);
+    console.log(`Generated ${path.relative(ROOT_DIR, outputPath)} (${entries.length} wiki + ${articles.length} guides, ${sizeKB} KB).`);
 }
 
 function main() {
-    const warnings = [...buildCamNangIndex(), ...buildWikiIndex()];
+    const camResult = buildCamNangIndex();
+    const wikiResult = fs.existsSync(WIKI_DIR) ? buildWikiIndex() : { warnings: [], entries: [] };
+    buildLlmsTxt(camResult.articles, wikiResult.entries);
+
+    const warnings = [...camResult.warnings, ...wikiResult.warnings];
     if (warnings.length > 0) {
         console.warn(`Warnings (${warnings.length}):`);
         for (const w of warnings) {
