@@ -35,6 +35,63 @@
     const CSS_URL = new URL('chatbot/cat-chat.css', SITE_ROOT).href;
     const MASCOT_IMG_URL = new URL('chatbot/cat-mascot-3d.png', SITE_ROOT).href;
 
+    const SHOP_MEDIA = {
+        rooms: [
+            {
+                src: '/images/phong/toan-canh-khong-gian-nha-tro-meo-3t.jpg',
+                alt: 'Toàn cảnh không gian Nhà Trọ Mèo 3T với dãy phòng gỗ và sàn gỗ rộng thoáng'
+            },
+            {
+                src: '/images/phong/phong-go-day-du-tien-nghi.jpg',
+                alt: 'Bên trong phòng gỗ riêng biệt có trụ cào móng, kệ mây, bát ăn inox và nệm êm'
+            },
+            {
+                src: '/images/phong/phong-go-cua-kinh-rong-rai.jpg',
+                alt: 'Phòng gỗ cửa kính rộng rãi có nhà ngủ tai mèo và khu vệ sinh tách biệt'
+            },
+            {
+                src: '/images/phong/he-phong-go-nhieu-tang-thong-thoang.jpg',
+                alt: 'Hệ phòng gỗ nhiều tầng thông thoáng với lỗ thoáng khí hình bàn chân mèo'
+            },
+            {
+                src: '/images/phong/phong-go-va-cay-leo-treo.jpg',
+                alt: 'Khu phòng gỗ cạnh trụ cây leo trèo gỗ tự nhiên cho bé mèo vui chơi'
+            }
+        ],
+        garden: [
+            {
+                src: '/images/garden-play.jpg',
+                alt: 'Khu vườn sân chơi và tắm nắng dành cho mèo tại Nhà Trọ Mèo 3T'
+            },
+            {
+                src: '/images/phong/toan-canh-khong-gian-nha-tro-meo-3t.jpg',
+                alt: 'Không gian sàn gỗ rộng thoáng cho các bé mèo dạo chơi'
+            },
+            {
+                src: '/images/phong/phong-go-va-cay-leo-treo.jpg',
+                alt: 'Trụ cây leo trèo gỗ tự nhiên tại Nhà Trọ Mèo 3T'
+            }
+        ],
+        pricing: [
+            {
+                src: '/images/pricing.jpg',
+                alt: 'Bảng giá 3 gói Combo gửi mèo tại Nhà Trọ Mèo 3T'
+            }
+        ],
+        schedule: [
+            {
+                src: '/images/schedule.jpg',
+                alt: 'Lịch sinh hoạt hằng ngày của các bé mèo tại Nhà Trọ Mèo 3T'
+            }
+        ],
+        map: [
+            {
+                src: '/images/map.jpg',
+                alt: 'Bản đồ đường đi tới Nhà Trọ Mèo 3T — 46/18 Nguyễn Công Hoan, Phú Nhuận'
+            }
+        ]
+    };
+
     const STOPWORDS = new Set([
         'la', 'gi', 'co', 'khong', 'ko', 'sao', 'cho', 'cua', 'va', 'voi',
         'bi', 'khi', 'de', 'nhu', 'the', 'nao', 'o', 'dau', 'tai', 'bao',
@@ -301,7 +358,7 @@
 
     function resolveSafeHref(rawHref) {
         const href = String(rawHref || '').trim();
-        if (href.startsWith('/cam-nang/') || href.startsWith('/wiki-meo/')) {
+        if (href.startsWith('/cam-nang/') || href.startsWith('/wiki-meo/') || href.startsWith('/goc-anh-thuc-te')) {
             return new URL(href.replace(/^\//, ''), SITE_ROOT).href;
         }
         if (/^https:\/\/(nhatromeo3t\.com|m\.me\/NhaTroMeo3T|www\.facebook\.com\/NhaTroMeo3T|zalo\.me\/0949527629)/i.test(href)) {
@@ -313,8 +370,125 @@
         return null;
     }
 
+    function resolveSafeImageSrc(rawSrc) {
+        const src = String(rawSrc || '').trim();
+        if (!src || src.includes('..')) return null;
+        if (/^\/images\/[a-z0-9/_-]+\.(?:jpg|jpeg|png|webp)$/i.test(src)) {
+            return new URL(src.replace(/^\//, ''), SITE_ROOT).href;
+        }
+        if (/^https:\/\/nhatromeo3t\.com\/images\/[a-z0-9/_-]+\.(?:jpg|jpeg|png|webp)$/i.test(src)) {
+            const pathOnly = src.replace(/^https:\/\/nhatromeo3t\.com\//i, '');
+            return new URL(pathOnly, SITE_ROOT).href;
+        }
+        return null;
+    }
+
+    function buildGalleryHtml(images, labelText, showMoreLink) {
+        if (!Array.isArray(images) || !images.length) return '';
+        const valid = [];
+        const seen = new Set();
+        for (let i = 0; i < images.length; i += 1) {
+            const item = images[i];
+            if (!item || !item.src) continue;
+            const resolved = resolveSafeImageSrc(item.src);
+            if (!resolved || seen.has(resolved)) continue;
+            seen.add(resolved);
+            valid.push({
+                src: resolved,
+                alt: String(item.alt || 'Hình ảnh thực tế tại Nhà Trọ Mèo 3T').trim()
+            });
+        }
+        if (!valid.length) return '';
+
+        const gridClass = valid.length === 1
+            ? 'meo-chat-gallery-grid is-single'
+            : 'meo-chat-gallery-grid';
+
+        const cardsHtml = valid.map(function (img, idx) {
+            const safeSrc = escapeHtml(img.src);
+            const safeAlt = escapeHtml(img.alt);
+            return [
+                '<button type="button" class="meo-chat-gallery-item" data-chat-zoom="1" data-zoom-index="' + idx + '" data-zoom-src="' + safeSrc + '" data-zoom-alt="' + safeAlt + '" aria-label="Phóng to: ' + safeAlt + '">',
+                '  <img src="' + safeSrc + '" alt="' + safeAlt + '" loading="lazy" decoding="async">',
+                '  <span class="meo-chat-gallery-caption">' + safeAlt + '</span>',
+                '</button>'
+            ].join('');
+        }).join('');
+
+        const parts = ['<div class="meo-chat-gallery">'];
+        if (labelText) {
+            parts.push('<div class="meo-chat-gallery-head"><span class="meo-chat-gallery-label">' + escapeHtml(labelText) + '</span>');
+            if (showMoreLink) {
+                const moreHref = escapeHtml(new URL('goc-anh-thuc-te/', SITE_ROOT).href);
+                parts.push('<a class="meo-chat-gallery-more" href="' + moreHref + '">Xem thêm ảnh &rarr;</a>');
+            }
+            parts.push('</div>');
+        }
+        parts.push('<div class="' + gridClass + '">' + cardsHtml + '</div>');
+        parts.push('</div>');
+        return parts.join('');
+    }
+
+    function detectFallbackMedia(rawQuery) {
+        const norm = normalizeVi(rawQuery);
+        if (!norm) return null;
+
+        const mentionsShop = /(nha tro meo|3t|tiem|khach san|gui meo|dat phong|phong gui|bang gia|dia chi|ban do)/.test(norm);
+        if (IS_WIKI_PAGE && !mentionsShop) {
+            return null;
+        }
+
+        const asksPhoto = /(hinh|anh|xem|photo|picture|pic|thuc te|trong nhu|ra sao|the nao|review|quay|chup)/.test(norm);
+        const asksRoom = /(phong|chuong|co so vat chat|khong gian|noi that|phong go|cua kinh|phong rieng)/.test(norm);
+        const asksGarden = /(san choi|tam nang|khu vuon|vuon|leo treo|cat tree)/.test(norm);
+        const asksPricing = /(bang gia|gia gui|combo|bao nhieu tien)/.test(norm);
+        const asksSchedule = /(lich sinh hoat|gio an|lich cham)/.test(norm);
+        const asksMap = /(ban do|duong di|dia chi|o dau|chi duong)/.test(norm);
+
+        if (asksRoom) {
+            return {
+                label: 'Hình ảnh phòng thực tế tại Nhà Trọ Mèo 3T:',
+                items: SHOP_MEDIA.rooms,
+                showMoreLink: true
+            };
+        }
+        if (asksGarden && (asksPhoto || mentionsShop)) {
+            return {
+                label: 'Không gian vui chơi & tắm nắng:',
+                items: SHOP_MEDIA.garden,
+                showMoreLink: true
+            };
+        }
+        if (asksPricing && asksPhoto) {
+            return {
+                label: 'Bảng giá dịch vụ Nhà Trọ Mèo 3T:',
+                items: SHOP_MEDIA.pricing,
+                showMoreLink: false
+            };
+        }
+        if (asksSchedule && asksPhoto) {
+            return {
+                label: 'Lịch sinh hoạt của các bé tại tiệm:',
+                items: SHOP_MEDIA.schedule,
+                showMoreLink: false
+            };
+        }
+        if (asksMap && (asksPhoto || /ban do|chi duong/.test(norm))) {
+            return {
+                label: 'Bản đồ đường đi tới Nhà Trọ Mèo 3T:',
+                items: SHOP_MEDIA.map,
+                showMoreLink: false
+            };
+        }
+        return null;
+    }
+
     function formatInlineMarkdown(escapedLine) {
-        let out = escapedLine.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_m, label, rawUrl) {
+        // Strip any incomplete trailing markdown image syntax during streaming (e.g. "![Phòng gỗ](/images/...")
+        let out = escapedLine.replace(/!\[[^\]]*\]\([^)]*$/, '').replace(/!\[[^\]]*$/, '');
+        // Remove already-handled or inline markdown images (they are extracted into gallery blocks)
+        out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '');
+        out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_m, label, rawUrl) {
             const safe = resolveSafeHref(rawUrl);
             if (!safe) return label;
             const external = safe.startsWith('https://') && !safe.startsWith(window.location.origin);
@@ -322,18 +496,37 @@
             return '<a href="' + escapeHtml(safe) + '"' + attrs + '>' + label + '</a>';
         });
         out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        return out;
+        return out.trim();
+    }
+
+    function extractImagesFromLine(rawLine) {
+        const found = [];
+        const imgRe = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+        let match;
+        while ((match = imgRe.exec(rawLine)) !== null) {
+            const safeSrc = resolveSafeImageSrc(match[2]);
+            if (safeSrc) {
+                found.push({ src: match[2].trim(), alt: match[1].trim() });
+            }
+        }
+        return found;
     }
 
     function renderMarkdown(rawText) {
-        const escaped = escapeHtml(rawText || '');
-        const lines = escaped.split(/\r?\n/);
+        const rawLines = String(rawText || '').split(/\r?\n/);
         const htmlParts = [];
         let inList = false;
+        let pendingGallery = [];
 
-        for (let i = 0; i < lines.length; i += 1) {
-            const line = lines[i].trim();
-            if (!line) {
+        function flushGallery() {
+            if (!pendingGallery.length) return;
+            htmlParts.push(buildGalleryHtml(pendingGallery, '', false));
+            pendingGallery = [];
+        }
+
+        for (let i = 0; i < rawLines.length; i += 1) {
+            const rawLine = rawLines[i].trim();
+            if (!rawLine) {
                 if (inList) {
                     htmlParts.push('</ul>');
                     inList = false;
@@ -341,25 +534,59 @@
                 continue;
             }
 
-            const bulletMatch = line.match(/^[-*•+]\s+(.*)$/);
+            const lineImages = extractImagesFromLine(rawLine);
+            const textWithoutImages = rawLine
+                .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '')
+                .replace(/!\[[^\]]*\]\([^)]*$/, '')
+                .replace(/!\[[^\]]*$/, '')
+                .trim();
+
+            if (lineImages.length > 0 && !textWithoutImages) {
+                if (inList) {
+                    htmlParts.push('</ul>');
+                    inList = false;
+                }
+                pendingGallery = pendingGallery.concat(lineImages);
+                continue;
+            }
+
+            if (lineImages.length > 0) {
+                pendingGallery = pendingGallery.concat(lineImages);
+            }
+
+            if (!textWithoutImages) {
+                continue;
+            }
+
+            flushGallery();
+
+            const escapedLine = escapeHtml(textWithoutImages);
+            const bulletMatch = escapedLine.match(/^[-*•+]\s+(.*)$/);
             if (bulletMatch) {
                 if (!inList) {
                     htmlParts.push('<ul>');
                     inList = true;
                 }
-                htmlParts.push('<li>' + formatInlineMarkdown(bulletMatch[1]) + '</li>');
+                const formattedItem = formatInlineMarkdown(bulletMatch[1]);
+                if (formattedItem) {
+                    htmlParts.push('<li>' + formattedItem + '</li>');
+                }
             } else {
                 if (inList) {
                     htmlParts.push('</ul>');
                     inList = false;
                 }
-                htmlParts.push('<p>' + formatInlineMarkdown(line) + '</p>');
+                const formattedPara = formatInlineMarkdown(escapedLine);
+                if (formattedPara) {
+                    htmlParts.push('<p>' + formattedPara + '</p>');
+                }
             }
         }
 
         if (inList) {
             htmlParts.push('</ul>');
         }
+        flushGallery();
 
         return htmlParts.join('') || '<p></p>';
     }
@@ -383,7 +610,8 @@
                 return {
                     role: m.role,
                     content: m.content,
-                    sources: m.sources
+                    sources: m.sources,
+                    media: m.media
                 };
             });
             sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
@@ -422,9 +650,9 @@
         }
         return [
             { label: '📷 Nhận diện giống mèo qua ảnh', action: 'photo' },
+            { label: 'Xem hình ảnh phòng của tiệm' },
             { label: 'Giá gửi mèo tại Nhà Trọ Mèo 3T?' },
-            { label: 'Mèo chưa tiêm phòng có gửi được không?' },
-            { label: 'Cách giúp mèo giảm stress khi đi gửi?' }
+            { label: 'Mèo chưa tiêm phòng có gửi được không?' }
         ];
     }
 
@@ -504,7 +732,19 @@
             '      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 20.85 12.92c.81-.35.81-1.49 0-1.84L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>',
             '    </button>',
             '  </form>',
-            '</section>'
+            '</section>',
+            '<div class="meo-chat-lightbox" id="meoChatLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to" hidden>',
+            '  <div class="meo-chat-lightbox-backdrop" data-lightbox-close="1"></div>',
+            '  <div class="meo-chat-lightbox-dialog">',
+            '    <button type="button" class="meo-chat-lightbox-close" id="meoChatLightboxClose" aria-label="Đóng ảnh">&times;</button>',
+            '    <button type="button" class="meo-chat-lightbox-nav prev" id="meoChatLightboxPrev" aria-label="Ảnh trước">&#8249;</button>',
+            '    <figure class="meo-chat-lightbox-figure">',
+            '      <img id="meoChatLightboxImg" src="" alt="">',
+            '      <figcaption id="meoChatLightboxCaption"></figcaption>',
+            '    </figure>',
+            '    <button type="button" class="meo-chat-lightbox-nav next" id="meoChatLightboxNext" aria-label="Ảnh tiếp theo">&#8250;</button>',
+            '  </div>',
+            '</div>'
         ].join('\n');
 
         document.body.appendChild(root);
@@ -524,11 +764,36 @@
             attachBtn: document.getElementById('meoChatAttach'),
             form: document.getElementById('meoChatForm'),
             input: document.getElementById('meoChatInput'),
-            sendBtn: document.getElementById('meoChatSend')
+            sendBtn: document.getElementById('meoChatSend'),
+            lightbox: document.getElementById('meoChatLightbox'),
+            lightboxImg: document.getElementById('meoChatLightboxImg'),
+            lightboxCaption: document.getElementById('meoChatLightboxCaption'),
+            lightboxClose: document.getElementById('meoChatLightboxClose'),
+            lightboxPrev: document.getElementById('meoChatLightboxPrev'),
+            lightboxNext: document.getElementById('meoChatLightboxNext')
         };
     }
 
-    function appendMessageElement(messagesEl, role, text, sources, imageDataUrl) {
+    function appendFallbackMedia(bubble, mediaPack) {
+        if (!mediaPack || !Array.isArray(mediaPack.items) || !mediaPack.items.length) return;
+        // Skip fallback gallery if the AI response already rendered inline images
+        if (bubble.querySelector('.meo-chat-gallery')) return;
+        const galleryHtml = buildGalleryHtml(mediaPack.items, mediaPack.label, mediaPack.showMoreLink);
+        if (!galleryHtml) return;
+        const holder = document.createElement('div');
+        holder.innerHTML = galleryHtml;
+        const galleryEl = holder.firstElementChild;
+        if (galleryEl) {
+            const sourcesEl = bubble.querySelector('.meo-chat-sources');
+            if (sourcesEl) {
+                bubble.insertBefore(galleryEl, sourcesEl);
+            } else {
+                bubble.appendChild(galleryEl);
+            }
+        }
+    }
+
+    function appendMessageElement(messagesEl, role, text, sources, imageDataUrl, mediaPack) {
         const bubble = document.createElement('div');
         bubble.className = 'meo-chat-msg ' + (role === 'user' ? 'meo-chat-msg-user' : 'meo-chat-msg-bot');
 
@@ -547,6 +812,7 @@
             }
         } else {
             bubble.innerHTML = renderMarkdown(text);
+            appendFallbackMedia(bubble, mediaPack);
             appendSources(bubble, sources);
         }
 
@@ -701,6 +967,42 @@
 
         const ui = createWidget();
         messages = loadStoredMessages();
+        let lightboxItems = [];
+        let lightboxIndex = 0;
+
+        function renderLightbox() {
+            const current = lightboxItems[lightboxIndex];
+            if (!current) return;
+            ui.lightboxImg.src = current.src;
+            ui.lightboxImg.alt = current.alt;
+            ui.lightboxCaption.textContent = lightboxItems.length > 1
+                ? (lightboxIndex + 1) + '/' + lightboxItems.length + ' • ' + current.alt
+                : current.alt;
+            const hasMultiple = lightboxItems.length > 1;
+            ui.lightboxPrev.hidden = !hasMultiple;
+            ui.lightboxNext.hidden = !hasMultiple;
+        }
+
+        function openLightbox(items, startIndex) {
+            if (!Array.isArray(items) || !items.length) return;
+            lightboxItems = items;
+            lightboxIndex = Math.max(0, Math.min(startIndex || 0, items.length - 1));
+            renderLightbox();
+            ui.lightbox.hidden = false;
+        }
+
+        function closeLightbox() {
+            ui.lightbox.hidden = true;
+            ui.lightboxImg.removeAttribute('src');
+            lightboxItems = [];
+            lightboxIndex = 0;
+        }
+
+        function stepLightbox(delta) {
+            if (lightboxItems.length < 2) return;
+            lightboxIndex = (lightboxIndex + delta + lightboxItems.length) % lightboxItems.length;
+            renderLightbox();
+        }
 
         function clearPendingAttachment() {
             pendingAttachment = null;
@@ -742,7 +1044,7 @@
         function hydrateConversation() {
             renderWelcome(ui);
             messages.forEach(function (m) {
-                appendMessageElement(ui.messagesEl, m.role, m.content, m.sources);
+                appendMessageElement(ui.messagesEl, m.role, m.content, m.sources, '', m.media);
             });
             renderSuggestions(ui, handleSend, function () {
                 ui.fileInput.click();
@@ -816,12 +1118,14 @@
 
             const knowledge = await loadKnowledge();
             const contextArticles = retrieveContextArticles(effectivePrompt, knowledge.all);
+            const fallbackMedia = attachment ? null : detectFallbackMedia(effectivePrompt);
 
             if (!API_ENDPOINT) {
                 const fallbackText = buildOfflineFallbackReply(contextArticles);
                 botBubble.innerHTML = renderMarkdown(fallbackText);
+                appendFallbackMedia(botBubble, fallbackMedia);
                 appendSources(botBubble, contextArticles);
-                messages.push({ role: 'assistant', content: fallbackText, sources: contextArticles });
+                messages.push({ role: 'assistant', content: fallbackText, sources: contextArticles, media: fallbackMedia });
                 saveStoredMessages();
                 isBusy = false;
                 ui.sendBtn.disabled = false;
@@ -851,6 +1155,10 @@
 
                 const finalReply = (replyText || '').trim() || buildOfflineFallbackReply(contextArticles);
                 botBubble.innerHTML = renderMarkdown(finalReply);
+                const usedFallbackMedia = !botBubble.querySelector('.meo-chat-gallery') ? fallbackMedia : null;
+                if (usedFallbackMedia) {
+                    appendFallbackMedia(botBubble, usedFallbackMedia);
+                }
                 // Only attach automatic RAG source cards on text queries (for photo queries, AI cites exact Wiki links inline)
                 if (!attachment) {
                     appendSources(botBubble, contextArticles);
@@ -858,7 +1166,8 @@
                 messages.push({
                     role: 'assistant',
                     content: finalReply,
-                    sources: attachment ? [] : contextArticles
+                    sources: attachment ? [] : contextArticles,
+                    media: usedFallbackMedia
                 });
                 saveStoredMessages();
             } catch (err) {
@@ -866,10 +1175,13 @@
                     ? err.message
                     : buildOfflineFallbackReply(contextArticles);
                 botBubble.innerHTML = renderMarkdown(customErr);
+                if (fallbackMedia) {
+                    appendFallbackMedia(botBubble, fallbackMedia);
+                }
                 if (!attachment) {
                     appendSources(botBubble, contextArticles);
                 }
-                messages.push({ role: 'assistant', content: customErr, sources: [] });
+                messages.push({ role: 'assistant', content: customErr, sources: [], media: fallbackMedia });
                 saveStoredMessages();
             } finally {
                 isBusy = false;
@@ -939,7 +1251,41 @@
             }
         });
 
+        ui.messagesEl.addEventListener('click', function (e) {
+            const btn = e.target && e.target.closest ? e.target.closest('[data-chat-zoom="1"]') : null;
+            if (!btn) return;
+            const gallery = btn.closest('.meo-chat-gallery');
+            const buttons = gallery ? Array.prototype.slice.call(gallery.querySelectorAll('[data-chat-zoom="1"]')) : [btn];
+            const items = buttons.map(function (b) {
+                return {
+                    src: b.getAttribute('data-zoom-src') || '',
+                    alt: b.getAttribute('data-zoom-alt') || ''
+                };
+            }).filter(function (item) { return Boolean(item.src); });
+            const startIdx = Math.max(0, buttons.indexOf(btn));
+            openLightbox(items, startIdx);
+        });
+
+        ui.lightboxClose.addEventListener('click', closeLightbox);
+        ui.lightboxPrev.addEventListener('click', function () { stepLightbox(-1); });
+        ui.lightboxNext.addEventListener('click', function () { stepLightbox(1); });
+        ui.lightbox.addEventListener('click', function (e) {
+            if (e.target && e.target.getAttribute && e.target.getAttribute('data-lightbox-close') === '1') {
+                closeLightbox();
+            }
+        });
+
         document.addEventListener('keydown', function (e) {
+            if (!ui.lightbox.hidden) {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                } else if (e.key === 'ArrowLeft') {
+                    stepLightbox(-1);
+                } else if (e.key === 'ArrowRight') {
+                    stepLightbox(1);
+                }
+                return;
+            }
             if (e.key === 'Escape' && isOpen) {
                 setOpen(false);
             }
